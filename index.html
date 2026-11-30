@@ -3722,7 +3722,7 @@ function syncHUD(force = false) {
   if (UI.objText.innerHTML !== obj) UI.objText.innerHTML = obj;
   UI.objective.classList.toggle('urgent', G.phase === 'night' || (G.phase === 'day' && G.timeLeft < 35));
   // MIRA
-  const showMira = G.survivor.awake && MODE === 'bunker' && G.phase === 'day';
+  const showMira = G.survivor.awake && G.phase === 'day';
   UI.miraChip.classList.toggle('hidden', !showMira);
   if (showMira) {
     refreshMiraChip();
@@ -4501,7 +4501,13 @@ function openIntroModal() {
     <div class="row"><button class="btn primary" data-close="1"><svg class="ico"><use href="#i-play"/></svg>Prendre la garde</button><button class="btn ghost" id="introHelp"><svg class="ico"><use href="#i-help"/></svg>Aide</button></div>
   `, {
     title: 'Réveil de GARDIEN-7',
-    onClose: () => { if (G && !G.flags.intro) { G.flags.intro = true; saveGame('intro'); } }
+    onClose: () => {
+      if (G && !G.flags.intro) {
+        G.flags.intro = true;
+        saveGame('intro');
+        setTimeout(() => toast('Presse-papiers : 3 contrats du jour. NUIT verrouille le sas quand tu es prêt.', '', 5200), 500);
+      }
+    }
   });
   const h = $('#introHelp'); if (h) h.addEventListener('click', openHelp);
 }
