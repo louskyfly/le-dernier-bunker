@@ -446,7 +446,7 @@
         <button class="tbtn" id="btnSoundTitle" style="flex:1" aria-pressed="true"><svg class="ico"><use href="#i-sound"/></svg><span id="sndLabel">SON ON</span></button>
       </div>
     </div>
-    <div class="titleFoot"><span class="haz"></span>V 1.0 · GARDE PERPÉTUELLE<br>Tactile iPad paysage · Clavier ZQSD / flèches · E / Espace</div>
+    <div class="titleFoot"><span class="haz"></span>V 1.1 · CHANTIER LIBRE<br>Tactile iPad paysage · Clavier ZQSD / flèches · E / Espace</div>
   </div>
 </div>
 
@@ -538,9 +538,10 @@ const INFO_KEY = 'bunker.info.v1';
 const SND_KEY = 'bunker.sound';
 const T = Object.freeze({
   ASH: 0, ROAD: 1, RUBBLE: 2, WALL: 3, FLOOR: 4, CRATER: 5, RAD: 6, PLAZA: 7, LINE: 8, DEAD: 9,
-  BWALL: 20, BFLOOR: 21, BDOOR: 22, BDORT: 23, BHYDRO: 24, BPOMPE: 25, BATELIER: 26, BRADIO: 27
+  BWALL: 20, BFLOOR: 21, BDOOR: 22, BDORT: 23, BHYDRO: 24, BPOMPE: 25, BATELIER: 26, BRADIO: 27,
+  ROCK: 30
 });
-const SOLID_TILES = new Set([T.WALL, T.BWALL]);
+const SOLID_TILES = new Set([T.WALL, T.BWALL, T.ROCK]);
 
 const ROOM_ORDER = ['sas', 'dortoir', 'hydro', 'pompe', 'atelier', 'radio'];
 const NIGHT_MODS = {
@@ -798,54 +799,73 @@ function tryRecruit(p) {
 }
 const ROOM_DEFS = {
   sas: {
-    name: 'Sas', short: 'SAS', icon: 'i-door', color: '#e2763d',
+    name: 'Sas', short: 'SAS', icon: 'i-door', color: '#e2763d', w: 8, h: 5,
     desc: 'Le sas blindé et son couloir. Le seul passage entre la ville et le bunker. Ses tourelles automatiques couvrent l\'entrée.',
     cost: [0, 14, 22], maxHp: [150, 190, 230], max: 3,
     perk: ['Aucune défense automatique', 'Tourelle de faction (tir auto)', 'Tourelle lourde (tir rapide)']
   },
   dortoir: {
-    name: 'Dortoir', short: 'DORTOIR', icon: 'i-bed', color: '#d8a05a',
+    name: 'Dortoir', short: 'DORTOIR', icon: 'i-bed', color: '#d8a05a', w: 7, h: 6,
     desc: 'Des couchettes, un casier, une capsule de stase. Le seul endroit où MIRA peut reprendre des forces.',
     cost: [12, 18, 26], maxHp: [100, 130, 160], max: 3,
     perk: ['Réveille MIRA · capacité 2', 'Capacité 3 · moral +8 au réveil', 'Capacité 4 · moral +2 chaque aube']
   },
   hydro: {
-    name: 'Hydroponie', short: 'HYDRO', icon: 'i-leaf', color: '#9ccf7a',
+    name: 'Hydroponie', short: 'HYDRO', icon: 'i-leaf', color: '#9ccf7a', w: 7, h: 6,
     desc: 'Bacs de culture sous néons roses. Produit des vivres tant que la salle est alimentée et intacte.',
     cost: [10, 16, 24], maxHp: [90, 115, 140], max: 3,
     prod: 'food', interval: [42, 30, 21], cap: 40,
     perk: ['+1 vivres / 42 s', '+1 vivres / 30 s', '+1 vivres / 21 s']
   },
   pompe: {
-    name: 'Pompage', short: 'POMPE', icon: 'i-pump', color: '#6db6e8',
+    name: 'Pompage', short: 'POMPE', icon: 'i-pump', color: '#6db6e8', w: 6, h: 6,
     desc: 'Forage et filtration. L\'eau du quartier est chargée, mais les filtres en céramique font des merveilles.',
     cost: [10, 16, 24], maxHp: [90, 115, 140], max: 3,
     prod: 'water', interval: [40, 29, 20], cap: 40,
     perk: ['+1 eau / 40 s', '+1 eau / 29 s', '+1 eau / 20 s']
   },
   atelier: {
-    name: 'Atelier', short: 'ATELIER', icon: 'i-wrench', color: '#d9a24b',
+    name: 'Atelier', short: 'ATELIER', icon: 'i-wrench', color: '#d9a24b', w: 7, h: 6,
     desc: 'Établi, perceuse, stock de visserie. Recycle les débris en pièces utilisables pour le bunker.',
     cost: [12, 18, 26], maxHp: [100, 125, 150], max: 3,
     prod: 'coins', interval: [48, 34, 24], cap: 60,
     perk: ['+1 pièce / 48 s', '+1 pièce / 34 s', '+1 pièce / 24 s']
   },
   radio: {
-    name: 'Radio', short: 'RADIO', icon: 'i-antenna', color: '#63e6d6',
+    name: 'Radio', short: 'RADIO', icon: 'i-antenna', color: '#63e6d6', w: 8, h: 6,
     desc: 'L\'émetteur d\'évacuation. Il faut trois modules récupérés en ville, un niveau 2, puis de quoi lancer la réparation.',
     cost: [14, 20, 26], maxHp: [80, 105, 130], max: 3,
     perk: ['Berceau d\'antenne', 'Émetteur réparable', 'Portée d\'évacuation']
   }
 };
-
-const ROOM_RECTS = {
-  sas: { x: 17, y: 4, w: 10, h: 5, cx: 21.5, cy: 6.5, tx: 21.5, ty: 3.2 },
-  dortoir: { x: 4, y: 5, w: 13, h: 8, cx: 10, cy: 9, tx: 10, ty: 8.4 },
-  hydro: { x: 27, y: 5, w: 13, h: 8, cx: 33, cy: 9, tx: 33, ty: 8.4 },
-  pompe: { x: 4, y: 16, w: 13, h: 8, cx: 10, cy: 20, tx: 10, ty: 19.4 },
-  atelier: { x: 27, y: 16, w: 13, h: 8, cx: 33, cy: 20, tx: 33, ty: 19.4 },
-  radio: { x: 15, y: 26, w: 14, h: 4, cx: 22, cy: 27.6, tx: 21.5, ty: 27.4 }
+const TURRET_DEF = {
+  name: 'Tourelle', icon: 'i-shield', color: '#e2763d', w: 3, h: 3,
+  cost: [12, 10, 16], maxHp: [70, 100, 130],
+  range: [5.2, 6.2, 7.4], dmg: [11, 18, 26], rate: [1.6, 1.35, 1.1]
 };
+const DEFAULT_ROOM_POS = {
+  sas: { x: 19, y: 2 }, dortoir: { x: 14, y: 8 }, hydro: { x: 22, y: 8 },
+  pompe: { x: 14, y: 14 }, atelier: { x: 21, y: 14 }, radio: { x: 28, y: 14 }
+};
+const BUNK_CHAMBER = { x: 12, y: 2, w: 24, h: 20 };
+function roomRect(id) {
+  if (!G || !G.rooms[id]) return null;
+  const r = G.rooms[id], def = ROOM_DEFS[id];
+  if (r.x == null || r.y == null) return null;
+  return {
+    x: r.x, y: r.y, w: def.w, h: def.h,
+    cx: r.x + def.w / 2, cy: r.y + def.h / 2
+  };
+}
+function sasCenter() {
+  const rect = roomRect('sas');
+  return rect ? { x: rect.cx * TS, y: rect.cy * TS, rect } : { x: 23 * TS, y: 5 * TS, rect: null };
+}
+function sasExitSpawn() {
+  const r = roomRect('sas');
+  if (!r) return { x: 23 * TS, y: 7 * TS };
+  return { x: (r.x + r.w / 2) * TS, y: (r.y + r.h + .5) * TS };
+}
 const ENTRANCE = { x: 39, y: 32 };
 
 /* ------------------------------- audio ---------------------------------- */
@@ -1009,16 +1029,17 @@ function loadGame() {
 }
 function defaultState(seed) {
   const rooms = {};
-  for (const id of ROOM_ORDER) rooms[id] = { lvl: 0, hp: 0, lastProd: 0 };
+  for (const id of ROOM_ORDER) rooms[id] = { lvl: 0, hp: 0, lastProd: 0, x: null, y: null };
   rooms.sas.lvl = 1; rooms.sas.hp = ROOM_DEFS.sas.maxHp[0];
+  rooms.sas.x = DEFAULT_ROOM_POS.sas.x; rooms.sas.y = DEFAULT_ROOM_POS.sas.y;
   return {
     v: SCHEMA, seed: seed || (Math.random() * 9007199254740991) | 0, createdAt: Date.now(),
     day: 1, phase: 'day', timeLeft: DAY_LEN, finished: null, endless: false,
     res: { water: 4, food: 4, coins: 22, mods: 0 },
     hp: 100,
-    p: { city: { x: (ENTRANCE.x + .5) * TS, y: (ENTRANCE.y + 2.4) * TS }, bunker: { x: 21.5 * TS, y: 7 * TS } },
+    p: { city: { x: (ENTRANCE.x + .5) * TS, y: (ENTRANCE.y + 2.4) * TS }, bunker: { x: 23 * TS, y: 11 * TS } },
     mode: 'bunker',
-    rooms, build: null,
+    rooms, build: null, turrets: [],
     survivor: { awake: false, morale: 55, fedToday: false, talkedToday: false, assigned: 'none' }, recruits: [],
     radio: { ready: false, endAt: 0 },
     contracts: { day: 0, list: [] }, today: { loot: 0, kills: 0, water: 0, food: 0, coins: 0, built: 0, modules: 0 }, extras: [],
@@ -1048,14 +1069,24 @@ function normalizeState(d) {
     const r = (d.rooms && d.rooms[id]) || {};
     const lvl = clamp(Math.floor(Number(r.lvl) || 0), 0, 3);
     const max = ROOM_DEFS[id].maxHp[Math.max(0, lvl - 1)] || 0;
+    let x = Number.isFinite(r.x) ? Math.floor(r.x) : null;
+    let y = Number.isFinite(r.y) ? Math.floor(r.y) : null;
+    if (lvl > 0 && (x == null || y == null)) { x = DEFAULT_ROOM_POS[id].x; y = DEFAULT_ROOM_POS[id].y; }
+    if (id === 'sas') { x = DEFAULT_ROOM_POS.sas.x; y = DEFAULT_ROOM_POS.sas.y; }
     g.rooms[id] = {
       lvl,
       hp: lvl > 0 ? clamp(Number.isFinite(r.hp) ? r.hp : max, 0, max) : 0,
-      lastProd: Number.isFinite(r.lastProd) ? r.lastProd : 0
+      lastProd: Number.isFinite(r.lastProd) ? r.lastProd : 0,
+      x, y
     };
   }
   g.rooms.sas.lvl = Math.max(1, g.rooms.sas.lvl);
   if (!g.rooms.sas.hp) g.rooms.sas.hp = ROOM_DEFS.sas.maxHp[g.rooms.sas.lvl - 1];
+  g.turrets = Array.isArray(d.turrets) ? d.turrets.filter(t => t && Number.isFinite(t.x) && Number.isFinite(t.y)).slice(0, 4).map((t, i) => ({
+    id: 't' + (t.id != null ? t.id : i), x: Math.floor(t.x), y: Math.floor(t.y),
+    lvl: clamp(Math.floor(Number(t.lvl) || 1), 1, 3),
+    hp: clamp(Number(t.hp) || TURRET_DEF.maxHp[clamp((Number(t.lvl) || 1) - 1, 0, 2)], 1, 130)
+  })) : [];
   g.survivor = Object.assign({ awake: false, morale: 55, fedToday: false, talkedToday: false, assigned: 'none' }, d.survivor || {});
   g.survivor.morale = clamp(Number(g.survivor.morale) || 0, 0, 100);
   g.survivor.assigned = ROOM_ORDER.includes(g.survivor.assigned) ? g.survivor.assigned : 'none';
@@ -1114,8 +1145,9 @@ function normalizeState(d) {
       if (!ROOM_DEFS[e.tgt] || !g.rooms[e.tgt] || g.rooms[e.tgt].lvl <= 0) {
         const built = ROOM_ORDER.filter(id => g.rooms[id].lvl > 0 && g.rooms[id].hp > 0);
         e.tgt = built.length ? built[(Math.random() * built.length) | 0] : null;
-        e.wp = 0;
       }
+      e.path = [];
+      e.pi = 0;
     }
   }
   if (g.phase === 'night') g.mode = 'bunker';
@@ -1156,6 +1188,8 @@ let particles = [], ash = [];
 let fogCanvas = null, fogCtx = null, fogSeen = null;
 let shake = 0, flash = 0, hurtT = 0;
 let actionCtx = { kind: 'init', label: '', icon: 'i-scan', target: null };
+let placement = null;
+let digReadyAt = 0;
 let ctxCooldown = 0;
 let scanRing = null;
 let audioStepT = 0;
@@ -1444,24 +1478,15 @@ function carveBuilding(m, x, y, w, h, rng) {
 /* ------------------------------- bunker --------------------------------- */
 function genBunker() {
   const m = makeMap(BUNK_W, BUNK_H, 'bunker');
-  m.t.fill(T.BWALL);
-  // couloir central
-  mrect(m, 20, 1, 4, 29, T.BFLOOR);
-  // sas
-  mrect(m, 17, 4, 10, 5, T.BFLOOR);
-  // pièces
-  mrect(m, 4, 5, 13, 8, T.BDORT);
-  mrect(m, 27, 5, 13, 8, T.BHYDRO);
-  mrect(m, 4, 16, 13, 8, T.BPOMPE);
-  mrect(m, 27, 16, 13, 8, T.BATELIER);
-  mrect(m, 15, 26, 14, 4, T.BRADIO);
-  // portes
-  mrect(m, 17, 8, 3, 2, T.BDOOR);
-  mrect(m, 24, 8, 3, 2, T.BDOOR);
-  mrect(m, 17, 19, 3, 2, T.BDOOR);
-  mrect(m, 24, 19, 3, 2, T.BDOOR);
-  // sas d'entrée
-  mrect(m, 20, 1, 4, 3, T.BDOOR);
+  m.t.fill(T.ROCK);
+  // chambre de départ : assez de place pour six modules et des couloirs
+  mrect(m, BUNK_CHAMBER.x, BUNK_CHAMBER.y, BUNK_CHAMBER.w, BUNK_CHAMBER.h, T.BFLOOR);
+  // puits d'entrée vers le sas
+  mrect(m, 22, 0, 4, 2, T.BFLOOR);
+  // piliers de roche dans la chambre
+  for (const [px, py] of [[12, 7], [29, 7], [12, 20], [33, 20]]) {
+    mrect(m, px, py, 2, 2, T.ROCK);
+  }
   return m;
 }
 
@@ -1470,6 +1495,7 @@ function buildWorld() {
   const c = genCity(G.seed);
   CITY = c.map;
   BUNKER = genBunker();
+  ensureBunkerLayout();
   CITY.rad = c.rad; CITY.props = c.props;
   CITY_PROPS = c.props;
   POIS = c.pois;
@@ -1486,9 +1512,94 @@ function buildWorld() {
   snapCamera();
   buildChunk(CITY, Math.floor(player.x / TS / 16), Math.floor(player.y / TS / 16));
 }
+function invalidateBunkerChunks() {
+  if (BUNKER) BUNKER.chunks.clear();
+}
+function footprintMapRect(x, y, w, h) {
+  for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
+    if (x < 1 || y < 1 || xx >= BUNK_W || yy >= BUNK_H) return false;
+    if (mget(BUNKER, xx, yy) !== T.BFLOOR) return false;
+  }
+  return true;
+}
+function roomBox(id) {
+  const r = G.rooms[id], def = ROOM_DEFS[id];
+  if (!r || r.x == null || r.y == null) return null;
+  return { x: r.x, y: r.y, w: def.w, h: def.h };
+}
+function boxesOverlap(a, b) {
+  return !!a && !!b && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+function occupiedBunkerBoxes(exceptRoom, exceptTurret) {
+  const boxes = [];
+  for (const id of ROOM_ORDER) {
+    if (id === exceptRoom) continue;
+    const b = roomBox(id); if (b) boxes.push(b);
+  }
+  for (const t of (G.turrets || [])) {
+    if (t === exceptTurret) continue;
+    boxes.push({ x: t.x, y: t.y, w: TURRET_DEF.w, h: TURRET_DEF.h });
+  }
+  return boxes;
+}
+function carveFootprint(x, y, w, h) {
+  for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) mset(BUNKER, xx, yy, T.BFLOOR);
+}
+function findFreeRoomSpot(def) {
+  const candidates = [DEFAULT_ROOM_POS[def.id] || DEFAULT_ROOM_POS.dortoir];
+  for (let y = BUNK_CHAMBER.y; y + def.h <= BUNK_CHAMBER.y + BUNK_CHAMBER.h; y += 2) {
+    for (let x = BUNK_CHAMBER.x; x + def.w <= BUNK_CHAMBER.x + BUNK_CHAMBER.w; x += 2) candidates.push({ x, y });
+  }
+  for (const c of candidates) {
+    const box = { x: c.x, y: c.y, w: def.w, h: def.h };
+    if (!occupiedBunkerBoxes(def.id).some(b => boxesOverlap(box, b))) return c;
+  }
+  return null;
+}
+function ensureBunkerLayout() {
+  if (!G || !BUNKER) return;
+  // Le sas est le point d'ancrage fixe.
+  G.rooms.sas.x = DEFAULT_ROOM_POS.sas.x;
+  G.rooms.sas.y = DEFAULT_ROOM_POS.sas.y;
+  for (const id of ROOM_ORDER) {
+    if (id === 'sas') continue;
+    const r = G.rooms[id], def = ROOM_DEFS[id];
+    if (r.lvl <= 0 && (r.x == null || r.y == null)) continue;
+    let box = roomBox(id);
+    const invalid = !box || box.x < 1 || box.y < 1 || box.x + box.w > BUNK_W - 1 || box.y + box.h > BUNK_H - 1 ||
+      occupiedBunkerBoxes(id).some(b => boxesOverlap(box, b));
+    if (invalid) {
+      if (r.lvl > 0 || (G.build && G.build.id === id)) {
+        const spot = findFreeRoomSpot({ ...def, id });
+        if (spot) { r.x = spot.x; r.y = spot.y; box = roomBox(id); }
+        else if (r.lvl > 0) { r.lvl = 0; r.hp = 0; r.x = null; r.y = null; }
+        else { G.build = null; r.x = null; r.y = null; }
+      } else { r.x = null; r.y = null; box = null; }
+    }
+    if (box) carveFootprint(box.x, box.y, box.w, box.h);
+  }
+  if (G.build) {
+    const r = G.rooms[G.build.id];
+    if (r && r.x == null) {
+      const spot = findFreeRoomSpot({ ...ROOM_DEFS[G.build.id], id: G.build.id });
+      if (spot) { r.x = spot.x; r.y = spot.y; carveFootprint(r.x, r.y, ROOM_DEFS[G.build.id].w, ROOM_DEFS[G.build.id].h); }
+      else G.build = null;
+    }
+  }
+  // Les tourelles doivent rester sur un sol libre.
+  G.turrets = (G.turrets || []).filter(t => {
+    if (t.x < 1 || t.y < 1 || t.x + TURRET_DEF.w > BUNK_W - 1 || t.y + TURRET_DEF.h > BUNK_H - 1) return false;
+    const box = { x: t.x, y: t.y, w: TURRET_DEF.w, h: TURRET_DEF.h };
+    if (occupiedBunkerBoxes(null, t).some(b => boxesOverlap(box, b))) return false;
+    carveFootprint(box.x, box.y, box.w, box.h);
+    return true;
+  });
+  invalidateBunkerChunks();
+}
 function stateMap() { return MODE === 'bunker' ? BUNKER : CITY; }
 function setPlayerFromState(restore = true) {
-  const p = restore ? (G.p[MODE] || { x: 300, y: 500 }) : { x: 21.5 * TS, y: 7 * TS };
+  const fallback = sasExitSpawn();
+  const p = restore ? (G.p[MODE] || fallback) : fallback;
   player.x = p.x; player.y = p.y;
   G.mode = MODE;
   syncPosToState();
@@ -1657,6 +1768,14 @@ function drawTile(g, map, tx, ty, px, py) {
         g.strokeStyle = '#242926'; g.strokeRect(px + .5, py + .5, TS - 1, TS - 1);
         if (h < .18) { g.fillStyle = '#333935'; g.fillRect(px + 3, py + 3, 8, 2); }
         if (h2 < .1) { g.fillStyle = '#3b2d22'; g.fillRect(px + 2, py + 9, 3, 2); }
+        break;
+      case T.ROCK:
+        g.fillStyle = h < .5 ? '#2a2924' : '#2e2c26';
+        g.fillRect(px, py, TS, TS);
+        g.fillStyle = '#3a372f'; g.fillRect(px + (h * 7 | 0), py + 2, 3 + (h2 * 5 | 0), 2);
+        g.fillStyle = '#3f3b31'; g.fillRect(px + 2, py + (h2 * 10 | 0), 5, 2);
+        g.fillStyle = '#211f1b'; g.fillRect(px + (h2 * 9 | 0), py + (h * 7 | 0), 2, 4);
+        if (h < .13) { g.fillStyle = '#6b452c'; g.globalAlpha = .3; g.fillRect(px + 4, py + 4, 2, 7); g.globalAlpha = 1; }
         break;
       case T.BDORT: case T.BHYDRO: case T.BPOMPE: case T.BATELIER: case T.BRADIO: {
         const tints = { [T.BDORT]: ['#3a332b', '#332d26'], [T.BHYDRO]: ['#2d3a31', '#29352c'], [T.BPOMPE]: ['#2b3638', '#273134'], [T.BATELIER]: ['#3a342b', '#332e26'], [T.BRADIO]: ['#30343b', '#2a2e35'] };
@@ -1950,34 +2069,185 @@ function drawPoi(g, p) {
 }
 
 /* ------------------------------ mobilier bunker --------------------------- */
-function drawBunkerFurniture(g) {
-  // veilleuses de couloir
-  for (const ly of [10, 14, 18, 22, 26]) {
-    for (const lx of [20.2, 23.8]) {
-      g.fillStyle = '#e2a45c';
-      g.fillRect(lx * TS - 1, ly * TS, 2, 3);
-      glow(g, lx * TS, ly * TS, 18, 'rgba(255,170,80,ALPHA)', .05);
+function drawRoomShell(g, rect, def, r, construction) {
+  const px = rect.x * TS, py = rect.y * TS, w = rect.w * TS, h = rect.h * TS;
+  g.save();
+  g.globalAlpha = construction ? .06 : .10;
+  g.fillStyle = def.color;
+  g.fillRect(px, py, w, h);
+  g.globalAlpha = 1;
+  g.strokeStyle = 'rgba(0,0,0,.32)';
+  g.lineWidth = 3;
+  g.strokeRect(px - 1.5, py - 1.5, w + 3, h + 3);
+  g.strokeStyle = construction ? 'rgba(255,180,84,.55)' : def.color;
+  g.globalAlpha = construction ? 1 : .45;
+  g.lineWidth = 1;
+  if (construction) g.setLineDash([5, 5]);
+  g.strokeRect(px + .5, py + .5, w - 1, h - 1);
+  g.setLineDash([]);
+  g.globalAlpha = 1;
+  g.fillStyle = construction ? '#ffb454' : def.color;
+  g.font = '700 6px "Courier New",monospace';
+  g.fillText(def.name.toUpperCase(), px + 4, py + 9);
+  g.restore();
+}
+function drawPlacementGhost(g) {
+  if (!placement || MODE !== 'bunker') return;
+  const gr = ghostRect();
+  const chk = placementCheck();
+  const px = gr.x * TS, py = gr.y * TS, w = gr.w * TS, h = gr.h * TS;
+  g.save();
+  g.globalAlpha = .18;
+  g.fillStyle = chk.ok ? '#7fe3c2' : '#e2584a';
+  g.fillRect(px, py, w, h);
+  g.globalAlpha = 1;
+  g.strokeStyle = chk.ok ? '#a9fff4' : '#ff9b8a';
+  g.lineWidth = 2;
+  g.setLineDash([6, 5]);
+  g.strokeRect(px + 1, py + 1, w - 2, h - 2);
+  g.setLineDash([]);
+  g.fillStyle = chk.ok ? '#a9fff4' : '#ff9b8a';
+  g.font = '700 7px "Courier New",monospace';
+  g.textAlign = 'left';
+  g.fillText(chk.ok ? 'PLACER' : 'INVALIDE', px + 4, py + 10);
+  g.textAlign = 'start';
+  g.restore();
+}
+function digTarget() {
+  if (!G || MODE !== 'bunker' || G.phase !== 'day' || placement) return null;
+  const tx = Math.floor(player.x / TS), ty = Math.floor(player.y / TS);
+  const dirs = [];
+  const fx = Math.round(Math.cos(player.dir)), fy = Math.round(Math.sin(player.dir));
+  if (fx || fy) dirs.push([fx, fy]);
+  dirs.push([1, 0], [-1, 0], [0, 1], [0, -1]);
+  for (const [dx, dy] of dirs) {
+    const x = tx + dx, y = ty + dy;
+    if (mget(BUNKER, x, y) === T.ROCK) {
+      if (dist(player.x, player.y, (x + .5) * TS, (y + .5) * TS) < 30) return { x, y };
     }
   }
+  return null;
+}
+function digAt() {
+  const t = digTarget();
+  if (!t) return;
+  const now = Date.now();
+  if (now < digReadyAt) return;
+  digReadyAt = now + 260;
+  mset(BUNKER, t.x, t.y, T.BFLOOR);
+  invalidateBunkerChunks();
+  G.stats.dug = (G.stats.dug || 0) + 1;
+  sparkBurst((t.x + .5) * TS, (t.y + .5) * TS, 5, '#c9b58b');
+  puff((t.x + .5) * TS, (t.y + .5) * TS, 'rgba(160,145,120,.55)');
+  AFX.noise(.08, .18, 700);
+  AFX.tone(125, .06, 'square', .06, -40);
+  shake = Math.max(shake, 1.4);
+  if (Math.random() < .34) { addRes('coins', 1, true); bumpChip(UI.chipCoin); }
+  if (!reducedMotion) { for (let i = 0; i < 2; i++) puff((t.x + .5) * TS + rnd(-5, 5), (t.y + .5) * TS + rnd(-5, 5), 'rgba(90,82,66,.5)'); }
+  if ((G.stats.dug || 0) % 4 === 0) saveGame('dig');
+  syncHUD(true);
+  render();
+}
+function drawDigHighlight(g) {
+  if (placement || MODE !== 'bunker' || G.phase !== 'day') return;
+  const t = digTarget();
+  if (!t) return;
+  g.save();
+  g.strokeStyle = `rgba(255,190,100,${.35 + Math.sin(gameClock * 5) * .18})`;
+  g.lineWidth = 1.5;
+  g.setLineDash([4, 3]);
+  g.strokeRect(t.x * TS + 1, t.y * TS + 1, TS - 2, TS - 2);
+  g.setLineDash([]);
+  g.restore();
+}
+function drawTurret(g, t) {
+  const cx = (t.x + TURRET_DEF.w / 2) * TS, cy = (t.y + TURRET_DEF.h / 2) * TS;
+  g.fillStyle = 'rgba(0,0,0,.28)';
+  g.beginPath(); g.ellipse(cx, cy + 8, 14, 5, 0, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(226,118,61,.08)';
+  g.fillRect(t.x * TS, t.y * TS, TURRET_DEF.w * TS, TURRET_DEF.h * TS);
+  g.strokeStyle = 'rgba(226,118,61,.32)'; g.lineWidth = 1;
+  g.strokeRect(t.x * TS + .5, t.y * TS + .5, TURRET_DEF.w * TS - 1, TURRET_DEF.h * TS - 1);
+  g.fillStyle = '#343e3a'; g.beginPath(); g.arc(cx, cy, 10, 0, TAU); g.fill();
+  g.fillStyle = '#4f5b54'; g.beginPath(); g.arc(cx, cy, 6.5, 0, TAU); g.fill();
+  const a = t.aim == null ? -Math.PI / 2 : t.aim;
+  g.strokeStyle = '#9a8a5e'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 13, cy + Math.sin(a) * 13); g.stroke();
+  g.fillStyle = '#ffb454'; g.globalAlpha = .55 + Math.sin(gameClock * 4 + t.x) * .25;
+  g.fillRect(cx - 2, cy - 2, 4, 4); g.globalAlpha = 1;
+  for (let i = 0; i < t.lvl; i++) { g.fillStyle = '#63e6d6'; g.fillRect(t.x * TS + 4 + i * 4, t.y * TS + 3, 3, 3); }
+  glow(g, cx, cy, 28, 'rgba(255,170,80,ALPHA)', .06);
+}
+function nearestTurret(maxD = 48) {
+  if (MODE !== 'bunker' || !G) return null;
+  let best = null, bd = maxD;
+  for (const t of (G.turrets || [])) {
+    const cx = (t.x + TURRET_DEF.w / 2) * TS, cy = (t.y + TURRET_DEF.h / 2) * TS;
+    const d = dist(cx, cy, player.x, player.y);
+    if (d < bd) { bd = d; best = t; }
+  }
+  return best;
+}
+function openTurretModal(t) {
+  if (!t) return;
+  AFX.play('click');
+  const max = t.lvl >= 3;
+  const cost = max ? 0 : TURRET_DEF.cost[t.lvl];
+  openModal(`
+    <div class="kicker">Défense · module autonome</div>
+    <h2>Tourelle <span style="font-family:var(--mono);font-size:13px;color:var(--muted)">NIV. ${t.lvl}</span></h2>
+    <p>Une tourelle de couloir, alimentée par le sas. Elle couvre un couloir ou une entrée de salle et tire automatiquement sur les rôdeurs à portée.</p>
+    <div class="kv">
+      <div>Portée</div><div class="v">${TURRET_DEF.range[t.lvl - 1]} tuiles</div>
+      <div>Dégâts par tir</div><div class="v">${TURRET_DEF.dmg[t.lvl - 1]}</div>
+      <div>Cadence</div><div class="v">${TURRET_DEF.rate[t.lvl - 1]} s</div>
+      <div>Emplacement</div><div class="v">${t.x}, ${t.y}</div>
+    </div>
+    <p class="muted">Place les tourelles le long des couloirs et devant les salles importantes. Elles ne gênent pas le passage.</p>
+    <div class="row">
+      ${max ? '<button class="btn ghost" disabled>Niveau maximal</button>' : `<button class="btn primary" id="tUp" ${G.res.coins >= cost ? '' : 'disabled'}><svg class="ico"><use href="#i-hammer"/></svg>Améliorer · ${cost} pièces</button>`}
+      <button class="btn ghost" data-close="1">Fermer</button>
+    </div>
+  `, { title: 'Tourelle' });
+  const up = $('#tUp');
+  if (up) up.addEventListener('click', () => {
+    if (G.res.coins < cost) return;
+    G.res.coins -= cost; G.stats.spent += cost;
+    t.lvl++; t.hp = TURRET_DEF.maxHp[t.lvl - 1];
+    AFX.play('done');
+    toast('Tourelle niveau ' + t.lvl + '.', 'good', 1600);
+    saveGame('turret-up'); syncHUD(true); closeModal(true);
+  });
+}
+function drawBunkerFurniture(g) {
+  // lumières de la chambre principale
+  for (const [lx, ly] of [[23, 2.6], [13, 7.5], [34, 7.5], [23, 21], [12.5, 14], [34.5, 14]]) {
+    g.fillStyle = '#e2a45c'; g.globalAlpha = .7 + Math.sin(gameClock * 2 + lx) * .2;
+    g.fillRect(lx * TS - 1, ly * TS, 2, 3); g.globalAlpha = 1;
+    glow(g, lx * TS, ly * TS, 24, 'rgba(255,170,80,ALPHA)', .06);
+  }
   for (const id of ROOM_ORDER) {
-    const r = G.rooms[id], rect = ROOM_RECTS[id], def = ROOM_DEFS[id];
+    const r = G.rooms[id], def = ROOM_DEFS[id];
+    const rect = roomRect(id);
+    if (!rect) continue;
     const x = rect.cx * TS, y = rect.cy * TS;
     if (r.lvl <= 0) {
-      // salle brute, chantier
-      g.fillStyle = 'rgba(3,6,5,.30)';
-      g.fillRect((rect.x - 1) * TS, (rect.y - 1) * TS, (rect.w + 2) * TS, (rect.h + 2) * TS);
-      for (let i = 0; i < 7; i++) {
-        const h = hash2(rect.x, rect.y, i);
-        g.fillRect((rect.x + 2 + h * (rect.w - 4)) * TS, (rect.y + 2 + hash2(rect.y, rect.x, i) * (rect.h - 4)) * TS, 4 + h * 7, 2);
+      if (G.build && G.build.id === id) {
+        drawRoomShell(g, rect, def, r, true);
+        const left = Math.max(0, Math.ceil((G.build.end - Date.now()) / 1000));
+        g.fillStyle = 'rgba(255,180,84,.8)';
+        g.font = '6px "Courier New",monospace'; g.textAlign = 'center';
+        g.fillText('CHANTIER ' + left + ' s', x, rect.y * TS + rect.h * TS - 8);
+        g.textAlign = 'start';
+        for (let i = 0; i < 4; i++) {
+          const hh = hash2(rect.x, rect.y, i);
+          g.fillStyle = 'rgba(90,80,60,.8)';
+          g.fillRect(rect.x * TS + 6 + hh * (rect.w - 2) * TS, rect.y * TS + 10 + i * 10, 8, 2);
+        }
       }
-      g.setLineDash([4, 4]); g.strokeStyle = 'rgba(255,180,84,.18)'; g.lineWidth = 1;
-      g.strokeRect((rect.x + .5) * TS, (rect.y + .5) * TS, (rect.w - 1) * TS, (rect.h - 1) * TS);
-      g.setLineDash([]);
-      g.fillStyle = 'rgba(255,180,84,.35)'; g.font = '6px "Courier New",monospace'; g.textAlign = 'center';
-      g.fillText('NON AMÉNAGÉ', x, (rect.y + rect.h - .6) * TS);
-      g.textAlign = 'start';
       continue;
     }
+    drawRoomShell(g, rect, def, r, false);
     if (id === 'sas') drawSas(g, rect, x, y);
     if (id === 'dortoir') drawDortoir(g, rect, x, y);
     if (id === 'hydro') drawHydro(g, rect, x, y);
@@ -1997,6 +2267,9 @@ function drawBunkerFurniture(g) {
       if (!reducedMotion && Math.random() < .04) puff(x + rnd(-12, 12), y + rnd(-8, 4), 'rgba(40,36,30,.5)');
     }
   }
+  for (const t of (G.turrets || [])) drawTurret(g, t);
+  drawPlacementGhost(g);
+  drawDigHighlight(g);
 }
 function maxHpOf(id) { return ROOM_DEFS[id].maxHp[Math.max(0, G.rooms[id].lvl - 1)] || 1; }
 
@@ -2234,10 +2507,13 @@ function drawLighting(g) {
     g.fillStyle = coupure ? 'rgba(3,6,6,.38)' : 'rgba(3,6,6,.22)';
     g.fillRect(vx, vy, vw, vh);
     g.save(); g.globalCompositeOperation = 'lighter';
-    const lamps = [
-      [21.5, 6.5, .18, 95], [10, 9, .16, 82], [33, 9, .14, 82], [10, 20, .13, 72],
-      [33, 20, .15, 72], [22, 27.5, .18, 88], [21.5, 18, .09, 62]
-    ];
+    const lamps = [[23, 12, .05, 180]];
+    for (const id of ROOM_ORDER) {
+      const rect = roomRect(id);
+      if (!rect || G.rooms[id].lvl <= 0) continue;
+      lamps.push([rect.cx, rect.cy, id === 'sas' ? .18 : .14, id === 'sas' ? 95 : 78]);
+    }
+    for (const t of (G.turrets || [])) lamps.push([t.x + 1.5, t.y + 1.5, .05, 38]);
     for (const [lx, ly, a, r] of lamps) {
       const d = dist(lx * TS, ly * TS, player.x, player.y);
       const flick = .85 + Math.sin(gameClock * 2.1 + lx) * .1;
@@ -2257,8 +2533,11 @@ function drawLighting(g) {
       const pulse = (coupure ? .09 : .055) + Math.sin(gameClock * 3.4) * .025;
       g.fillStyle = `rgba(210,45,30,${pulse})`;
       g.fillRect(vx, vy, vw, vh);
-      g.fillStyle = `rgba(255,80,50,${pulse * .7})`;
-      g.fillRect(16 * TS, 1 * TS, 12 * TS, 5 * TS);
+      const sasR = roomRect('sas');
+      if (sasR) {
+        g.fillStyle = `rgba(255,80,50,${pulse * .7})`;
+        g.fillRect(sasR.x * TS, sasR.y * TS, sasR.w * TS, sasR.h * TS);
+      }
     }
     // cadre du bunker : bords sombres
     g.fillStyle = 'rgba(0,0,0,.5)';
@@ -2602,7 +2881,10 @@ function update(dt) {
   updatePlayer(dt);
   updateInteraction();
   if (MODE === 'city' && G.phase === 'day') updateGuards(dt);
-  if (input.actionHeld && (G.phase === 'night' || (MODE === 'city' && neutralZapTarget()))) tryZap();
+  if (input.actionHeld && (G.phase === 'night' || (MODE === 'city' && neutralZapTarget()))) tryZap();
+  if (input.actionHeld && G.phase === 'day' && MODE === 'bunker' && !placement && !modalOpen) {
+    if (digTarget()) digAt();
+  }
   if (G.phase === 'night') updateNight(dt);
   updateParticles(dt);
   followCamera(dt);
@@ -2765,7 +3047,8 @@ function playerDown() {
   const lost = Math.min(G.res.coins, Math.max(2, Math.round(G.res.coins * .18)));
   G.res.coins -= lost;
   MODE = 'bunker'; G.mode = 'bunker';
-  player.x = 21.5 * TS; player.y = 7 * TS;
+  const scDown = sasCenter();
+  player.x = scDown.x; player.y = scDown.y;
   G.p.bunker = { x: player.x, y: player.y };
   G.hp = 45;
   G.timeLeft = Math.max(0, G.timeLeft - 20);
@@ -2833,13 +3116,24 @@ function roomAtPlayer() {
   if (MODE !== 'bunker') return null;
   const tx = player.x / TS, ty = player.y / TS;
   for (const id of ROOM_ORDER) {
-    const r = ROOM_RECTS[id];
-    if (tx >= r.x - 1 && tx <= r.x + r.w && ty >= r.y - 1 && ty <= r.y + r.h) return id;
+    const rect = roomRect(id);
+    if (!rect) continue;
+    if (G.rooms[id].lvl <= 0 && !(G.build && G.build.id === id)) continue;
+    if (tx >= rect.x && tx <= rect.x + rect.w && ty >= rect.y && ty <= rect.y + rect.h) return id;
   }
   return null;
 }
 function updateInteraction() {
   let c = { kind: 'none', label: 'Scanner', icon: 'i-scan', target: null };
+  if (placement && G.phase === 'day' && MODE === 'bunker') {
+    const chk = placementCheck();
+    c = { kind: 'place', label: chk.ok ? 'Placer' : 'Invalide', icon: 'i-hammer', target: null };
+    const def = placement.kind === 'turret' ? TURRET_DEF : ROOM_DEFS[placement.type];
+    if (chk.ok) setPrompt('<b>' + def.name + '</b> — déplace-toi puis <b>ACTION pour placer</b> · ' + chk.cost + ' pièces · B annule');
+    else setPrompt('<b>' + def.name + '</b> — ' + chk.reason + ' · B annule');
+    setActionCtx(c);
+    return;
+  }
   if (G.phase === 'night') {
     c = { kind: 'zap', label: 'Zapper', icon: 'i-bolt', target: null };
   } else if (MODE === 'city') {
@@ -2871,12 +3165,15 @@ function updateInteraction() {
     }
   } else {
     // bunker
-    const radioRect = ROOM_RECTS.radio;
-    const rx = radioRect.cx * TS, ry = radioRect.cy * TS;
-    const bedX = (ROOM_RECTS.dortoir.cx - 1.2) * TS, bedY = ROOM_RECTS.dortoir.cy * TS;
-    const sasY = 4.2 * TS;
+    const radioRect = roomRect('radio');
+    const dortRect = roomRect('dortoir');
+    const sasC = sasCenter();
+    const rx = radioRect ? radioRect.cx * TS : -999, ry = radioRect ? radioRect.cy * TS : -999;
+    const bedX = dortRect ? (dortRect.cx - 1.2) * TS : -999, bedY = dortRect ? dortRect.cy * TS : -999;
     const ridHere = roomAtPlayer();
-    if (G.rooms.radio.lvl > 0 && dist(rx, ry, player.x, player.y) < 42 && !G.radio.ready && G.rooms.radio.hp > 0) {
+    const turretNear = nearestTurret(50);
+    const rock = digTarget();
+    if (radioRect && G.rooms.radio.lvl > 0 && dist(rx, ry, player.x, player.y) < 46 && !G.radio.ready && G.rooms.radio.hp > 0) {
       if (G.radio.endAt) {
         c = { kind: 'radioWait', label: 'Réparation…', icon: 'i-clock' };
         setPrompt('Radio — réparation en cours (bientôt)');
@@ -2893,10 +3190,11 @@ function updateInteraction() {
         c = { kind: 'radioRepair', label: 'Réparer', icon: 'i-radio' };
         setPrompt('Console radio — <b>lancer la réparation</b>');
       }
-    } else if (dist(bedX, bedY, player.x, player.y) < 42) {
+    } else if (dist(bedX, bedY, player.x, player.y) < 46) {
       if (G.rooms.dortoir.lvl <= 0) {
-        c = { kind: 'room', label: 'Aménager', icon: 'i-hammer', target: 'dortoir' };
-        setPrompt('Capsule de stase — dortoir <b>non aménagé</b>');
+        const building = G.build && G.build.id === 'dortoir';
+        c = { kind: 'room', label: building ? 'Chantier' : 'Placer', icon: 'i-hammer', target: 'dortoir' };
+        setPrompt(building ? 'Dortoir — <b>chantier en cours</b>' : 'Dortoir — <b>place-le depuis AMÉNAGER</b>');
       } else if (!G.survivor.awake) {
         c = { kind: 'wake', label: 'Réveiller', icon: 'i-heart' };
         setPrompt('Capsule de stase — <b>réveiller MIRA</b>');
@@ -2904,20 +3202,31 @@ function updateInteraction() {
         c = { kind: 'mira', label: 'Équipe', icon: 'i-talk' };
         setPrompt('MIRA et l\'équipe — <b>parler / nourrir / affecter</b>');
       }
-    } else if (G.radio.ready && dist(rx, ry, player.x, player.y) < 44) {
+    } else if (G.radio.ready && radioRect && dist(rx, ry, player.x, player.y) < 46) {
       c = { kind: 'radioRoom', label: 'Radio', icon: 'i-radio' };
       setPrompt('Radio prête — <b>attendre l\'aube</b>');
-    } else if (ridHere === 'sas' || dist(player.x, player.y, 21.5 * TS, sasY) < 38) {
+    } else if (ridHere === 'sas' || dist(player.x, player.y, sasC.x, sasC.y) < 54) {
       c = { kind: 'exit', label: 'Sortir', icon: 'i-dooropen' };
       setPrompt('Sas extérieur — <b>sortir dans la ville</b>');
-    } else {
-      if (ridHere) {
-        c = { kind: 'room', label: 'Aménager', icon: 'i-hammer', target: ridHere };
-        setPrompt(ROOM_DEFS[ridHere].name + ' — niv. ' + Math.max(1, G.rooms[ridHere].lvl) + ' · <b>aménager</b>');
+    } else if (turretNear) {
+      c = { kind: 'turret', label: 'Tourelle', icon: 'i-shield', target: turretNear };
+      setPrompt('Tourelle niv. ' + turretNear.lvl + ' — <b>améliorer</b>');
+    } else if (rock) {
+      c = { kind: 'dig', label: 'Creuser', icon: 'i-hammer' };
+      setPrompt('Roche — <b>maintenir pour creuser</b> un passage');
+    } else if (ridHere) {
+      const rr = G.rooms[ridHere];
+      if (rr.lvl <= 0) {
+        c = { kind: 'room', label: 'Chantier', icon: 'i-clock', target: ridHere };
+        const left = G.build && G.build.id === ridHere ? Math.max(0, Math.ceil((G.build.end - Date.now()) / 1000)) + ' s' : 'en attente';
+        setPrompt(ROOM_DEFS[ridHere].name + ' — chantier <b>' + left + '</b>');
       } else {
-        c = { kind: 'tray', label: 'Aménager', icon: 'i-hammer' };
-        setPrompt('Bunker 7 — <b>aménager</b> les salles');
+        c = { kind: 'room', label: 'Aménager', icon: 'i-hammer', target: ridHere };
+        setPrompt(ROOM_DEFS[ridHere].name + ' — niv. ' + rr.lvl + ' · <b>aménager</b>');
       }
+    } else {
+      c = { kind: 'tray', label: 'Aménager', icon: 'i-hammer' };
+      setPrompt('Bunker 7 — <b>creuse</b> la roche et <b>aménage</b> librement');
     }
     if (G.phase !== 'day') c = { kind: 'zap', label: 'Zapper', icon: 'i-bolt', target: null };
   }
@@ -2944,6 +3253,7 @@ function setActionCtx(c) {
 function performAction() {
   AFX.init();
   if (!running || modalOpen || paused || !G) return;
+  if (placement) { placeCurrent(); return; }
   if (G.phase === 'night') { tryZap(); return; }
   const k = actionCtx.kind;
   if (k === 'loot') lootPoi(actionCtx.target);
@@ -2955,6 +3265,8 @@ function performAction() {
   else if (k === 'mira') openMira();
   else if (k === 'room') openRoomModal(actionCtx.target);
   else if (k === 'tray') openTray();
+  else if (k === 'dig') digAt();
+  else if (k === 'turret') openTurretModal(actionCtx.target);
   else if (k === 'radioRepair') startRadioRepair();
   else if (k === 'radioRoom') openRoomModal('radio');
   else if (k === 'radioWait') openRoomModal('radio');
@@ -3098,7 +3410,8 @@ function enterBunker() {
   if (G.phase === 'night') return;
   G.p.city = { x: player.x, y: player.y };
   MODE = 'bunker'; G.mode = MODE;
-  player.x = 21.5 * TS; player.y = 7 * TS;
+  const sc = sasCenter();
+  player.x = sc.x; player.y = sc.y;
   G.p.bunker = { x: player.x, y: player.y };
   AFX.play('build');
   snapCamera();
@@ -3183,6 +3496,7 @@ function confirmNight() {
 }
 function beginNight(auto = false) {
   if (!G || G.phase !== 'day') return;
+  placement = null;
   syncPosToState();
   if (G.build) {
     // le chantier continue, mais on prévient
@@ -3190,7 +3504,8 @@ function beginNight(auto = false) {
   }
   G.phase = 'night';
   MODE = 'bunker'; G.mode = 'bunker';
-  player.x = 21.5 * TS; player.y = 20 * TS;
+  const sp = sasExitSpawn();
+  player.x = sp.x; player.y = sp.y;
   G.p.bunker = { x: player.x, y: player.y };
   const n = G.day;
   const mods = rollNightMods(n, G.endless);
@@ -3220,14 +3535,58 @@ function beginNight(auto = false) {
   syncHUD(true);
   render();
 }
-function makeWaypoints(tgt) {
-  if (!tgt) return [];
-  const r = ROOM_RECTS[tgt];
-  if (tgt === 'sas') return [[21.5, 4.8], [21.5, 6.4]];
-  if (tgt === 'radio') return [[21.5, 24.2], [21.5, 27.2]];
-  const left = r.x < 20;
-  const doorY = r.cy;
-  return [[21.5, doorY], [left ? 17.5 : 26.5, doorY], [r.cx, r.cy]];
+function findPath(sx, sy, tx, ty) {
+  if (!BUNKER) return [];
+  sx = clamp(Math.floor(sx), 0, BUNK_W - 1); sy = clamp(Math.floor(sy), 0, BUNK_H - 1);
+  tx = clamp(Math.floor(tx), 0, BUNK_W - 1); ty = clamp(Math.floor(ty), 0, BUNK_H - 1);
+  if (isSolid(BUNKER, tx, ty)) return [];
+  if (sx === tx && sy === ty) return [];
+  const W = BUNK_W, total = W * BUNK_H;
+  const prev = new Int32Array(total).fill(-1);
+  const start = sy * W + sx, goal = ty * W + tx;
+  prev[start] = start;
+  const q = [start];
+  let head = 0;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  while (head < q.length) {
+    const cur = q[head++];
+    if (cur === goal) break;
+    const cx = cur % W, cy = (cur / W) | 0;
+    for (const [dx, dy] of dirs) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= BUNK_H) continue;
+      const ni = ny * W + nx;
+      if (prev[ni] !== -1) continue;
+      if (isSolid(BUNKER, nx, ny)) continue;
+      prev[ni] = cur;
+      q.push(ni);
+    }
+  }
+  if (prev[goal] === -1) return [];
+  const path = [];
+  let cur = goal;
+  while (cur !== start && cur !== -1) {
+    path.push([cur % W, (cur / W) | 0]);
+    cur = prev[cur];
+  }
+  path.reverse();
+  return path;
+}
+function ensureEnemyPath(e) {
+  if (!e || !e.tgt) { e.path = []; e.pi = 0; return; }
+  const rect = roomRect(e.tgt);
+  if (!rect) { e.path = []; e.pi = 0; return; }
+  const sx = Math.floor(e.x / TS), sy = Math.floor(e.y / TS);
+  e.path = findPath(sx, sy, Math.floor(rect.cx), Math.floor(rect.cy));
+  e.pi = 0;
+}
+function lineWalkable(ax, ay, bx, by) {
+  const steps = Math.max(1, Math.ceil(dist(ax, ay, bx, by) / 8));
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    if (solidAtPx(BUNKER, ax + (bx - ax) * t, ay + (by - ay) * t)) return false;
+  }
+  return true;
 }
 function pickTargetRoom() {
   const built = ROOM_ORDER.filter(id => G.rooms[id].lvl > 0 && G.rooms[id].hp > 0);
@@ -3251,12 +3610,14 @@ function spawnEnemy(forceType) {
   const base = type === 'rodeur' ? 30 : type === 'pillard' ? 56 : 112;
   const hp = Math.round(base * Math.min(2.6, 1 + (n - 1) * .13) * (N.hpMult || 1));
   const tgt = pickTargetRoom();
+  const sc = sasCenter();
   const e = {
-    type, x: (21.5 + rnd(-.5, .5)) * TS, y: 4.4 * TS, hp, maxHp: hp,
-    tgt, wp: 0, dir: Math.PI / 2, hurtT: 0, atkT: rnd(0, .5), phase: rnd(0, TAU),
+    type, x: sc.x + rnd(-8, 8), y: sc.y + rnd(-5, 5), hp, maxHp: hp,
+    tgt, path: [], pi: 0, dir: Math.PI / 2, hurtT: 0, atkT: rnd(0, .5), phase: rnd(0, TAU),
     speed: type === 'rodeur' ? 33 : type === 'pillard' ? 24 : 17,
     dps: type === 'rodeur' ? 4 : type === 'pillard' ? 7.5 : 12
   };
+  ensureEnemyPath(e);
   N.enemies.push(e);
   for (let i = 0; i < 6; i++) puff(e.x + rnd(-6, 6), e.y + rnd(-4, 4), 'rgba(200,80,50,.5)');
 }
@@ -3277,22 +3638,43 @@ function updateNight(dt) {
     if (e.hurtT > 0) e.hurtT = Math.max(0, e.hurtT - dt * 2);
     if (!e.tgt || G.rooms[e.tgt].hp <= 0 || G.rooms[e.tgt].lvl <= 0) {
       e.tgt = pickTargetRoom();
-      e.wp = 0;
+      e.path = []; e.pi = 0;
     }
     if (e.tgt) {
-      const wps = makeWaypoints(e.tgt);
-      const wp = wps[Math.min(e.wp, wps.length - 1)];
-      if (wp) {
-        const d = dist(e.x, e.y, wp[0] * TS, wp[1] * TS);
-        if (d > 4) {
-          const a = Math.atan2(wp[1] * TS - e.y, wp[0] * TS - e.x);
-          e.dir = a;
-          const nx = e.x + Math.cos(a) * e.speed * dt;
-          const ny = e.y + Math.sin(a) * e.speed * dt;
-          if (!blocked(BUNKER, nx, e.y, 4.5)) e.x = nx;
-          if (!blocked(BUNKER, e.x, ny, 4.5)) e.y = ny;
-        } else if (e.wp < wps.length - 1) {
-          e.wp++;
+      const rect = roomRect(e.tgt);
+      if (rect) {
+        if (!e.path || !e.path.length) ensureEnemyPath(e);
+        const targetPx = rect.cx * TS, targetPy = rect.cy * TS;
+        const atTarget = dist(e.x, e.y, targetPx, targetPy) < 18;
+        if (!atTarget && e.path && e.path.length) {
+          const wp = e.path[e.pi];
+          if (wp) {
+            const cx = (wp[0] + .5) * TS, cy = (wp[1] + .5) * TS;
+            const a = Math.atan2(cy - e.y, cx - e.x);
+            e.dir = a;
+            const step = e.speed * dt;
+            const d = dist(e.x, e.y, cx, cy);
+            if (d > 3) {
+              e.x += Math.cos(a) * Math.min(step, d);
+              e.y += Math.sin(a) * Math.min(step, d);
+            } else {
+              e.pi++;
+            }
+          } else {
+            const a = Math.atan2(targetPy - e.y, targetPx - e.x);
+            e.dir = a;
+            e.x += Math.cos(a) * e.speed * dt;
+            e.y += Math.sin(a) * e.speed * dt;
+          }
+        } else if (!atTarget) {
+          if (e.tgt !== 'sas' && roomRect('sas')) {
+            e.tgt = 'sas'; e.path = []; e.pi = 0;
+          } else {
+            const a = Math.atan2(targetPy - e.y, targetPx - e.x);
+            e.dir = a;
+            e.x += Math.cos(a) * e.speed * dt;
+            e.y += Math.sin(a) * e.speed * dt;
+          }
         } else {
           // arrivé : attaque la salle
           const room = G.rooms[e.tgt];
@@ -3308,6 +3690,8 @@ function updateNight(dt) {
             saveGame('room-destroyed');
           }
         }
+      } else {
+        e.tgt = pickTargetRoom();
       }
     }
     // attaque du gardien
@@ -3318,19 +3702,22 @@ function updateNight(dt) {
     }
     if (e.atkT > 0) e.atkT -= dt;
   }
-  // tourelle du sas
-  const sas = G.rooms.sas;
+  // tourelle intégrée du sas
+  const sas = G.rooms.sas, sasC = sasCenter();
   if (sas.lvl >= 2 && sas.hp > 0 && !N.turretDown) {
     N.turretT -= dt;
     if (N.turretT <= 0) {
       let best = null, bd = 175;
-      for (const e of N.enemies) { const d = dist(e.x, e.y, 21.5 * TS, 6.4 * TS); if (d < bd) { bd = d; best = e; } }
+      for (const e of N.enemies) {
+        const d = dist(e.x, e.y, sasC.x, sasC.y);
+        if (d < bd && lineWalkable(sasC.x, sasC.y, e.x, e.y)) { bd = d; best = e; }
+      }
       if (best) {
         const sasCrew = crewList().filter(m => m.ref.assigned === 'sas');
         const sasBonus = sasCrew.reduce((a, m) => a + .2 + (m.role === 'guard' ? .15 : 0), 0);
         const dmg = Math.round((sas.lvl >= 3 ? 30 : 18) * (1 + sasBonus));
         best.hp -= dmg; best.hurtT = 1;
-        zapEffect(19.5 * TS, 5 * TS, best.x, best.y);
+        zapEffect(sasC.x, sasC.y, best.x, best.y);
         N.turretT = sas.lvl >= 3 ? 1.0 : 1.7;
         if (best.hp <= 0) {
           N.kills++; G.stats.killed++;
@@ -3340,6 +3727,32 @@ function updateNight(dt) {
           if (N.coinPerKill) addRes('coins', N.coinPerKill, true);
         }
       } else N.turretT = .5;
+    }
+  }
+  // tourelles construites librement
+  if (!N.turretDown) {
+    for (const t of (G.turrets || [])) {
+      t.fireT = (t.fireT == null ? rnd(0, .6) : t.fireT) - dt;
+      if (t.fireT > 0) continue;
+      const cx = (t.x + TURRET_DEF.w / 2) * TS, cy = (t.y + TURRET_DEF.h / 2) * TS;
+      let best = null, bd = TURRET_DEF.range[t.lvl - 1] * TS;
+      for (const e of N.enemies) {
+        const d = dist(e.x, e.y, cx, cy);
+        if (d < bd && lineWalkable(cx, cy, e.x, e.y)) { bd = d; best = e; }
+      }
+      if (best) {
+        t.aim = Math.atan2(best.y - cy, best.x - cx);
+        best.hp -= TURRET_DEF.dmg[t.lvl - 1];
+        best.hurtT = 1;
+        zapEffect(cx, cy, best.x, best.y);
+        t.fireT = TURRET_DEF.rate[t.lvl - 1];
+        if (best.hp <= 0) {
+          N.kills++; G.stats.killed++;
+          if (!G.today) G.today = emptyToday();
+          G.today.kills++; checkContracts();
+          if (N.coinPerKill) addRes('coins', N.coinPerKill, true);
+        }
+      } else t.fireT = .3;
     }
   }
   N.enemies = N.enemies.filter(e => e.hp > 0);
@@ -3403,7 +3816,8 @@ function endNight(survived, reason) {
   guardianDown = false;
   G.stats.nights++;
   MODE = 'bunker'; G.mode = 'bunker';
-  player.x = 21.5 * TS; player.y = 20 * TS;
+  const sp2 = sasExitSpawn();
+  player.x = sp2.x; player.y = sp2.y;
   updateNightHud();
   saveGame('dawn');
   syncHUD(true);
@@ -3469,6 +3883,7 @@ let TESTING = false;
 
 function openModal(html, opts = {}) {
   if (!UI.modal) return;
+  if (placement) placement = null;
   lastFocus = document.activeElement;
   setText($('#modalTitle'), opts.title || 'Fenêtre de jeu');
   UI.modalBody.innerHTML = html;
@@ -3567,7 +3982,7 @@ function openRoomModal(id, refresh = false) {
     <div class="note">${lvl === 0 ? def.perk[0] : (def.perk[lvl] || 'Niveau maximal atteint.')}</div>
     ${radioBlock}
     <div class="row">
-      ${lvl < 3 ? `<button class="btn primary" id="rBuild" ${canBuild ? '' : 'disabled'}><svg class="ico"><use href="#i-hammer"/></svg>${lvl === 0 ? 'Aménager' : 'Améliorer'} · ${cost} <svg class="ico" style="width:16px;height:16px"><use href="#i-coin"/></svg></button>` : `<button class="btn ghost" disabled>Niveau maximal</button>`}
+      ${lvl < 3 ? `<button class="btn primary" id="rBuild" ${canBuild ? '' : 'disabled'}><svg class="ico"><use href="#i-hammer"/></svg>${lvl === 0 ? 'Placer' : 'Améliorer'} · ${cost} <svg class="ico" style="width:16px;height:16px"><use href="#i-coin"/></svg></button>` : `<button class="btn ghost" disabled>Niveau maximal</button>`}
       ${dmg > 0 ? `<button class="btn good" id="rRepair" ${G.res.coins >= repair ? '' : 'disabled'}><svg class="ico"><use href="#i-tools"/></svg>Réparer · ${repair} pièces</button>` : ''}
     </div>
     <div class="row"><button class="btn ghost" data-close="1">Fermer</button></div>
@@ -3575,7 +3990,10 @@ function openRoomModal(id, refresh = false) {
   `;
   openModal(html, { title: def.name + ' — aménagement', onClose: () => { currentRoom = null; } });
   const b = $('#rBuild');
-  if (b) b.addEventListener('click', () => startBuild(id));
+  if (b) b.addEventListener('click', () => {
+    if (G.rooms[id].lvl === 0) { closeModal(true); enterPlacement('room', id); }
+    else startBuild(id);
+  });
   const rep = $('#rRepair');
   if (rep) rep.addEventListener('click', () => repairRoom(id));
   const rr = $('#rRadioRepair');
@@ -3584,12 +4002,102 @@ function openRoomModal(id, refresh = false) {
 function refreshRoomModal(id) {
   if (modalOpen && currentRoom === id) openRoomModal(id, true);
 }
+function ghostRect() {
+  if (!placement) return { x: 0, y: 0, w: 1, h: 1 };
+  const def = placement.kind === 'turret' ? TURRET_DEF : ROOM_DEFS[placement.type];
+  const w = def.w, h = def.h;
+  return {
+    x: Math.round(player.x / TS - w / 2), y: Math.round(player.y / TS - h / 2), w, h
+  };
+}
+function placementCheck() {
+  if (!placement) return { ok: false, reason: 'Aucun plan sélectionné.' };
+  if (!G || G.phase !== 'day') return { ok: false, reason: 'Impossible la nuit.' };
+  if (MODE !== 'bunker') return { ok: false, reason: 'Aménage depuis le bunker.' };
+  if (placement.kind === 'room') {
+    const r = G.rooms[placement.type];
+    if (r.lvl > 0) return { ok: false, reason: 'Cette salle est déjà construite.' };
+    if (r.x != null) return { ok: false, reason: 'Cette salle est déjà placée.' };
+  }
+  if (placement.kind === 'turret' && G.turrets.length >= 4) return { ok: false, reason: 'Maximum 4 tourelles.' };
+  const cost = placement.kind === 'turret' ? TURRET_DEF.cost[0] : ROOM_DEFS[placement.type].cost[0];
+  if (G.res.coins < cost) return { ok: false, reason: 'Il manque ' + (cost - G.res.coins) + ' pièces.', cost };
+  const gr = ghostRect();
+  if (gr.x < 1 || gr.y < 1 || gr.x + gr.w > BUNK_W - 1 || gr.y + gr.h > BUNK_H - 1) return { ok: false, reason: 'Hors du bunker.', cost };
+  if (!footprintMapRect(gr.x, gr.y, gr.w, gr.h)) return { ok: false, reason: 'Il faut d\'abord creuser ce sol.', cost };
+  if (boxesOverlap({ x: gr.x, y: gr.y, w: gr.w, h: gr.h }, { x: 21, y: 0, w: 6, h: 3 })) return { ok: false, reason: 'Le puits du sas doit rester libre.', cost };
+  if (boxesOverlap({ x: gr.x, y: gr.y, w: gr.w, h: gr.h }, { x: 18, y: 7, w: 10, h: 1 })) return { ok: false, reason: 'Laisse le passage devant le sas.', cost };
+  const boxes = occupiedBunkerBoxes(placement.kind === 'room' ? placement.type : null);
+  if (boxes.some(b => boxesOverlap({ x: gr.x, y: gr.y, w: gr.w, h: gr.h }, b))) return { ok: false, reason: 'Emplacement occupé.', cost };
+  return { ok: true, cost, rect: gr };
+}
+function enterPlacement(kind, id) {
+  if (!G || G.phase !== 'day' || MODE !== 'bunker') { toast('Aménage seulement au bunker, le jour.', 'bad'); return; }
+  if (G.build) { toast('Termine d\'abord le chantier en cours : ' + ROOM_DEFS[G.build.id].name + '.', 'bad'); return; }
+  const cost = kind === 'turret' ? TURRET_DEF.cost[0] : ROOM_DEFS[id].cost[0];
+  if (kind === 'turret' && G.turrets.length >= 4) { toast('Maximum 4 tourelles.', 'bad'); return; }
+  if (kind === 'room') {
+    const r = G.rooms[id];
+    if (r.lvl > 0 || r.x != null) { openRoomModal(id); return; }
+  }
+  if (G.res.coins < cost) { toast('Il manque ' + (cost - G.res.coins) + ' pièces.', 'bad'); return; }
+  placement = { kind, type: id };
+  closeModal(true);
+  if (UI.tray) { UI.tray.classList.remove('open'); document.body.classList.remove('tray-open'); }
+  AFX.play('click');
+  syncHUD(true);
+  render();
+  toast('Plan ' + (kind === 'turret' ? 'tourelle' : ROOM_DEFS[id].name) + ' — déplace-toi, puis ACTION pour placer. B ou AMÉNAGER pour annuler.', 'good', 4200);
+}
+function cancelPlacement(silent = false) {
+  if (!placement) return;
+  placement = null;
+  if (!silent) { toast('Plan annulé.', '', 1400); AFX.play('click'); }
+  syncHUD(true);
+  render();
+}
+function placeCurrent() {
+  const chk = placementCheck();
+  if (!chk.ok) { toast(chk.reason || 'Emplacement invalide.', 'bad', 2400); AFX.play('error'); return; }
+  const gr = chk.rect;
+  if (placement.kind === 'turret') {
+    G.res.coins -= chk.cost;
+    G.stats.spent += chk.cost;
+    G.turrets.push({ id: 't' + Date.now().toString(36).slice(-5), x: gr.x, y: gr.y, lvl: 1, hp: TURRET_DEF.maxHp[0], aim: -Math.PI / 2, fireT: 0 });
+    G.stats.built++;
+    AFX.play('build');
+    toast('Tourelle installée.', 'good', 1800);
+    placement = null;
+    saveGame('turret');
+    syncHUD(true);
+    render();
+    return;
+  }
+  const id = placement.type;
+  const def = ROOM_DEFS[id];
+  G.res.coins -= chk.cost;
+  G.stats.spent += chk.cost;
+  G.rooms[id].x = gr.x; G.rooms[id].y = gr.y;
+  const dur = 12000;
+  G.build = { id, target: 1, end: Date.now() + dur, x: gr.x, y: gr.y };
+  placement = null;
+  AFX.play('build');
+  showBanner('CHANTIER', def.name.toUpperCase() + ' — PLACÉ', 'Creuse et aménage le reste du bunker pendant les ' + Math.round(dur / 1000) + ' s de travaux.', '', 2600);
+  saveGame('place-room');
+  syncHUD(true);
+  render();
+}
 function startBuild(id) {
   if (!G || G.phase !== 'day') { toast('Les chantiers sont suspendus la nuit.', 'bad'); return; }
   if (MODE !== 'bunker') { toast('Retourne au bunker pour aménager.', 'bad'); return; }
   const def = ROOM_DEFS[id], r = G.rooms[id];
   if (r.lvl >= 3) return;
   if (G.build) { toast('Un chantier est déjà en cours : ' + ROOM_DEFS[G.build.id].name + '.', 'bad'); return; }
+  if (r.x == null || r.y == null) {
+    const spot = findFreeRoomSpot({ ...def, id });
+    if (!spot) { toast('Place d\'abord la salle sur un sol excavé.', 'bad'); return; }
+    r.x = spot.x; r.y = spot.y; carveFootprint(r.x, r.y, def.w, def.h); invalidateBunkerChunks();
+  }
   const target = r.lvl + 1, cost = def.cost[r.lvl];
   if (G.res.coins < cost) { toast('Il manque ' + (cost - G.res.coins) + ' pièces.', 'bad'); return; }
   G.res.coins -= cost; G.stats.spent += cost;
@@ -3623,6 +4131,7 @@ function openTray() {
   if (!G) return;
   if (G.phase === 'night') { toast('Le sas est verrouillé. Aménagement impossible cette nuit.', 'bad'); return; }
   if (MODE !== 'bunker') { toast('Retourne au bunker pour aménager les salles.', 'bad'); return; }
+  if (placement) cancelPlacement(true);
   AFX.play('click');
   UI.tray.classList.add('open');
   document.body.classList.add('tray-open');
@@ -3642,15 +4151,15 @@ function closeTray() {
 function renderTray() {
   if (!G) return;
   const built = ROOM_ORDER.filter(id => G.rooms[id].lvl > 0).length;
-  setText(UI.trayHint, built + '/6 salles actives · ' + G.res.coins + ' pièces · un chantier à la fois');
-  UI.trayCards.innerHTML = ROOM_ORDER.map(id => {
+  setText(UI.trayHint, built + '/6 salles · ' + G.res.coins + ' pièces · creuse librement, place les salles où tu veux · un chantier');
+  const roomCards = ROOM_ORDER.map(id => {
     const def = ROOM_DEFS[id], r = G.rooms[id];
     let st = '', cls = '', stCls = '';
     if (G.build && G.build.id === id) {
       const left = Math.max(0, Math.ceil((G.build.end - Date.now()) / 1000));
       st = 'CHANTIER · ' + left + ' s'; stCls = 'warn'; cls = 'busy';
     } else if (r.lvl === 0) {
-      st = def.cost[0] + ' PIÈCES'; stCls = 'warn'; cls = 'unbuilt';
+      st = 'PLACER · ' + def.cost[0]; stCls = 'warn'; cls = 'unbuilt';
     } else if (r.hp <= maxHpOf(id) * .35) {
       st = 'DÉGÂTS ' + Math.round(100 - r.hp / maxHpOf(id) * 100) + '%'; stCls = 'bad'; cls = 'damaged';
     } else if (r.hp < maxHpOf(id)) {
@@ -3667,8 +4176,19 @@ function renderTray() {
       <div class="st ${stCls}">${st}</div>
     </button>`;
   }).join('');
+  const turretCard = `<button class="rcard ${G.turrets.length >= 4 ? 'unbuilt' : ''}" data-turret="1" aria-label="Tourelle, ${G.turrets.length} sur 4, ${TURRET_DEF.cost[0]} pièces">
+    <svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>
+    <div class="nm">Tourelle</div>
+    <div class="lv">${G.turrets.length} / 4</div>
+    <div class="st warn">${TURRET_DEF.cost[0]} PIÈCES</div>
+  </button>`;
+  UI.trayCards.innerHTML = roomCards + turretCard;
   $$('.rcard', UI.trayCards).forEach(b => b.addEventListener('click', () => {
-    AFX.play('click'); openRoomModal(b.dataset.room);
+    AFX.play('click');
+    if (b.dataset.turret) { enterPlacement('turret'); return; }
+    const id = b.dataset.room;
+    if (G.rooms[id].lvl <= 0 && !(G.build && G.build.id === id)) enterPlacement('room', id);
+    else openRoomModal(id);
   }));
   updateTrayProgress();
 }
@@ -3742,7 +4262,17 @@ function syncHUD(force = false) {
   const buildOk = MODE === 'bunker' && G.phase === 'day';
   UI.build.classList.toggle('disabled', !buildOk);
   UI.build.setAttribute('aria-disabled', String(!buildOk));
-  const canNight = MODE === 'bunker' && G.phase === 'day' && !G.pendingDawn;
+  const buildUse = UI.build.querySelector('use');
+  if (placement) {
+    setText(UI.build.querySelector('span'), 'ANNULER');
+    UI.build.setAttribute('aria-label', 'Annuler le placement');
+    if (buildUse) buildUse.setAttribute('href', '#i-close');
+  } else {
+    setText(UI.build.querySelector('span'), 'AMÉNAGER');
+    UI.build.setAttribute('aria-label', 'Aménager le bunker');
+    if (buildUse) buildUse.setAttribute('href', '#i-hammer');
+  }
+  const canNight = MODE === 'bunker' && G.phase === 'day' && !G.pendingDawn && !placement;
   UI.nightBtn.classList.toggle('hidden', !canNight);
   const activeContracts = (G.contracts && G.contracts.list ? G.contracts.list : []).filter(c => !c.claimed).length;
   setText(UI.contractBadge, activeContracts);
@@ -3802,7 +4332,7 @@ function openHelp() {
     <div class="kicker">Manuel de garde</div>
     <h2>Comment tenir le bunker</h2>
     <p><b>Le jour</b> (3 min 30), sors par le sas et fouille la ville. Les caisses donnent eau, vivres, pièces et parfois des médicaments. Trois <b>modules radio</b> brillent en cyan dans les bâtiments lointains. Rentre avant la nuit : le rappel du sas te ramène automatiquement, mais tu perds du temps.</p>
-    <p><b>Le soir</b>, aménage les six salles avec tes pièces. Les productions d'eau, de vivres et de pièces continuent même hors ligne. Un seul chantier à la fois. Quand tu es prêt, le bouton <b>NUIT</b> verrouille le sas sans attendre le crépuscule.</p>
+    <p><b>Le soir</b>, creuse la roche avec <b>ACTION</b> pour agrandir le bunker, puis ouvre <b>AMÉNAGER</b> et place les salles <b>où tu veux</b> sur le sol excavé. Tu peux aussi construire jusqu'à quatre <b>tourelles</b>. Un seul chantier de salle à la fois. Quand tu es prêt, le bouton <b>NUIT</b> verrouille le sas sans attendre.</p>
     <p><b>La nuit</b>, des rôdeurs entrent par le sas. Reste dans le couloir ou une salle, zappe-les au corps à corps. Protège la radio et les salles. Chaque survivant consomme 1 eau et 1 ration à l'aube. Au matin, répare et repars.</p>
     <p><b>L'équipe</b> : trois capsules de survivants sont cachées dans les bâtiments (carte : points cyan). Ouvre-les avec MIRA réveillée et assez de lits. Affecte ensuite chacun à un poste depuis la fiche ÉQUIPE : production, radio, tourelle ou moral. Les rôles (★) donnent un bonus supplémentaire.</p>
     <h3>Objectif</h3>
@@ -3882,7 +4412,8 @@ function returnToBunker() {
   if (!G || G.phase !== 'day' || MODE !== 'city') return;
   G.timeLeft = Math.max(0, G.timeLeft - 10);
   MODE = 'bunker'; G.mode = 'bunker';
-  player.x = 21.5 * TS; player.y = 7 * TS;
+  const scHome = sasCenter();
+  player.x = scHome.x; player.y = scHome.y;
   G.p.bunker = { x: player.x, y: player.y };
   snapCamera();
   closeModal(true);
@@ -4160,7 +4691,8 @@ function startNextDay() {
   G.survivor.talkedToday = false;
   for (const r of G.recruits) { r.fedToday = false; r.talkedToday = false; }
   MODE = 'bunker'; G.mode = 'bunker';
-  player.x = 21.5 * TS; player.y = 7 * TS;
+  const sc = sasCenter();
+  player.x = sc.x; player.y = sc.y;
   G.p.bunker = { x: player.x, y: player.y };
   guardianDown = false;
   G.stats.bestNight = Math.max(G.stats.bestNight || 0, G.day - 1);
@@ -4199,7 +4731,7 @@ function openEnding(kind) {
       <div class="statBox"><div class="n">${G.stats.recruited || 0}</div><div class="l">Survivants recrutés</div></div>
       ${G.endless ? `<div class="statBox"><div class="n">${G.stats.bestNight || 0}</div><div class="l">Nuit record</div></div><div class="statBox"><div class="n">${G.stats.contracts || 0}</div><div class="l">Contrats remplis</div></div>` : ''}
     </div>
-    <p class="muted">Merci d'avoir gardé le bunker. Le vertical slice s'arrête ici ; la suite s'écrira dans ce fichier.</p>
+    <p class="muted">Merci d'avoir gardé le bunker. Relance une garde pour battre ton record, ou retrouve les autres jeux de la salle.</p>
     <div class="row">
       <button class="btn primary" id="endTitle"><svg class="ico"><use href="#i-door"/></svg>Retour au titre</button>
       <button class="btn ghost" id="endNew"><svg class="ico"><use href="#i-plus"/></svg>Nouvelle partie</button>
@@ -4229,12 +4761,21 @@ function setupInput() {
       return;
     }
     if (!running || !G) return;
-    if (e.code === 'Escape') { e.preventDefault(); openPause(); return; }
+    if (e.code === 'Escape') {
+      e.preventDefault();
+      if (placement) { cancelPlacement(); return; }
+      openPause(); return;
+    }
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if (e.code === 'KeyM') { openMap(); return; }
     if (e.code === 'KeyC') { openContracts(); return; }
     if (e.code === 'KeyH') { openHelp(); return; }
-    if (e.code === 'KeyB') { if (G.phase === 'day' && MODE === 'bunker') UI.tray.classList.contains('open') ? closeTray() : openTray(); else toast(G.phase === 'night' ? 'Le sas est verrouillé.' : 'Aménage seulement au bunker.', '', 1800); return; }
+    if (e.code === 'KeyB') {
+      if (placement) { cancelPlacement(); return; }
+      if (G.phase === 'day' && MODE === 'bunker') UI.tray.classList.contains('open') ? closeTray() : openTray();
+      else toast(G.phase === 'night' ? 'Le sas est verrouillé.' : 'Aménage seulement au bunker.', '', 1800);
+      return;
+    }
     if (e.code === 'KeyW' || e.code === 'KeyA' || e.code === 'KeyS' || e.code === 'KeyD' ||
       e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
       input.keys.add(e.code);
@@ -4280,7 +4821,7 @@ function setupInput() {
   UI.action.addEventListener('pointerup', releaseAction);
   UI.action.addEventListener('pointercancel', releaseAction);
   UI.action.addEventListener('pointerleave', releaseAction);
-  UI.build.addEventListener('click', e => { e.preventDefault(); openTray(); });
+  UI.build.addEventListener('click', e => { e.preventDefault(); if (placement) cancelPlacement(); else openTray(); });
   UI.nightBtn.addEventListener('click', confirmNight);
   UI.contractsBtn.addEventListener('click', openContracts);
   $('#btnTrayClose').addEventListener('click', closeTray);
@@ -4455,8 +4996,12 @@ function startGameFromState(opts = {}) {
   buildWorld();
   if (G.phase === 'night' && !G.night) { G.phase = 'day'; G.timeLeft = DAY_LEN; }
   MODE = G.mode;
-  if (!G.p[MODE]) G.p[MODE] = { x: 21.5 * TS, y: 7 * TS };
+  if (!G.p[MODE]) G.p[MODE] = sasExitSpawn();
   player.x = G.p[MODE].x; player.y = G.p[MODE].y;
+  if (MODE === 'bunker' && blocked(BUNKER, player.x, player.y, 5.2)) {
+    const sp = sasExitSpawn(); player.x = sp.x; player.y = sp.y;
+    G.p.bunker = { x: player.x, y: player.y };
+  }
   if (MODE === 'city') { stampFog(player.x, player.y); lastReveal = { x: player.x, y: player.y }; }
   snapCamera();
   ensureDayContent();
@@ -4497,7 +5042,7 @@ function openIntroModal() {
       <div class="statBox"><div class="n">3</div><div class="l">Tiens la nuit</div></div>
       <div class="statBox"><div class="n">4</div><div class="l">Répare la radio</div></div>
     </div>
-    <div class="note" style="margin-top:10px"><b>Tactile :</b> joystick à gauche, bouton orange à droite, AMÉNAGER au bunker. <b>Clavier :</b> ZQSD/flèches, E ou Espace pour agir, B aménager, M carte, C contrats, H aide, Échap pause. La partie se sauvegarde automatiquement. Le <b>presse-papiers</b> ouvre trois contrats du jour, et le bouton <b>NUIT</b> verrouille le sas quand tu es prêt.</div>
+    <div class="note" style="margin-top:10px"><b>Tactile :</b> joystick à gauche, bouton orange à droite, AMÉNAGER au bunker. <b>Clavier :</b> ZQSD/flèches, E ou Espace pour agir/creuser, B aménager, M carte, C contrats, H aide, Échap pause. Dans le bunker, <b>creuse la roche</b> puis place les salles librement. Le <b>presse-papiers</b> ouvre trois contrats du jour, et le bouton <b>NUIT</b> verrouille le sas quand tu es prêt.</div>
     <div class="row"><button class="btn primary" data-close="1"><svg class="ico"><use href="#i-play"/></svg>Prendre la garde</button><button class="btn ghost" id="introHelp"><svg class="ico"><use href="#i-help"/></svg>Aide</button></div>
   `, {
     title: 'Réveil de GARDIEN-7',
@@ -4707,6 +5252,57 @@ function runSelfTests() {
       n.contracts.list.length === 3 && n.contracts.list[0].claimed &&
       n.extras.length === 1 && n.today.loot === 2);
   });
+  test('Bunker libre : creuser la roche', () => {
+    G = defaultState(130); buildWorld();
+    G.phase = 'day'; MODE = 'bunker'; G.mode = 'bunker';
+    player.x = 12.5 * TS; player.y = 10.5 * TS; player.dir = Math.PI;
+    digReadyAt = 0;
+    const t = digTarget();
+    if (!t) throw new Error('pas de roche adjacente');
+    const before = mget(BUNKER, t.x, t.y);
+    digAt();
+    return before === T.ROCK && mget(BUNKER, t.x, t.y) === T.BFLOOR && G.stats.dug === 1;
+  });
+  test('Bunker libre : placer une salle et finir le chantier', () => {
+    G = defaultState(131); buildWorld();
+    G.phase = 'day'; MODE = 'bunker'; G.mode = 'bunker'; G.res.coins = 100;
+    player.x = 23 * TS; player.y = 11 * TS;
+    enterPlacement('room', 'dortoir');
+    const chk = placementCheck();
+    if (!chk.ok) { placement = null; throw new Error(chk.reason); }
+    placeCurrent();
+    if (!G.build || G.rooms.dortoir.x == null) throw new Error('placement absent');
+    G.build.end = Date.now() - 1;
+    updateBuilds();
+    if (G.rooms.dortoir.lvl !== 1) throw new Error('chantier non terminé');
+    return 'dortoir placé en ' + G.rooms.dortoir.x + ',' + G.rooms.dortoir.y;
+  });
+  test('Bunker libre : emplacement invalide sur la roche', () => {
+    G = defaultState(132); buildWorld();
+    G.phase = 'day'; MODE = 'bunker'; G.res.coins = 100;
+    player.x = 13 * TS; player.y = 10 * TS;
+    placement = { kind: 'room', type: 'hydro' };
+    const chk = placementCheck();
+    placement = null;
+    if (chk.ok) throw new Error('placement accepté sur la roche');
+    return chk.reason;
+  });
+  test('Bunker libre : chemin vers une salle et tourelle', () => {
+    G = defaultState(133); buildWorld();
+    G.phase = 'day'; MODE = 'bunker'; G.res.coins = 80;
+    G.rooms.dortoir.lvl = 1; G.rooms.dortoir.hp = 100;
+    G.rooms.dortoir.x = DEFAULT_ROOM_POS.dortoir.x; G.rooms.dortoir.y = DEFAULT_ROOM_POS.dortoir.y;
+    ensureBunkerLayout();
+    const sc = sasCenter(), rr = roomRect('dortoir');
+    const path = findPath(sc.x / TS, sc.y / TS, rr.cx, rr.cy);
+    if (path.length < 3) throw new Error('chemin court ' + path.length);
+    player.x = 23 * TS; player.y = 10 * TS;
+    enterPlacement('turret');
+    if (!placementCheck().ok) { placement = null; throw new Error('tourelle invalide'); }
+    placeCurrent();
+    if (G.turrets.length !== 1 || G.res.coins !== 68) throw new Error('tourelle non placée');
+    return 'chemin ' + path.length + ' tuiles · tourelle en ' + G.turrets[0].x + ',' + G.turrets[0].y;
+  });
   test('Contrats : progression, récompenses automatiques', () => {
     G = defaultState(101); buildWorld(); ensureDayContent();
     if (!G.contracts.list.length) throw new Error('aucun contrat');
@@ -4817,6 +5413,8 @@ function startDevScene(kind, advance = 0) {
     G.p.city = { x: (ENTRANCE.x + .5) * TS, y: (ENTRANCE.y + 2.4) * TS };
   }
   if (kind === 'night') { G.day = 2; G.mode = 'bunker'; }
+  if (kind === 'build' || kind === 'place') { G.mode = 'bunker'; G.p.bunker = { x: 23 * TS, y: 11 * TS }; }
+  if (kind === 'dig') { G.mode = 'bunker'; G.p.bunker = { x: 12.5 * TS, y: 10.5 * TS }; }
   if (kind === 'dawn') {
     G.phase = 'dawn';
     G.radio.ready = true;
@@ -4839,8 +5437,14 @@ function startDevScene(kind, advance = 0) {
     }, 420);
   }
   if (kind === 'rooms') {
-    setTimeout(() => { MODE = 'bunker'; G.mode = 'bunker'; player.x = 22 * TS; player.y = 27 * TS; snapCamera(); render(); openTray(); }, 120);
+    setTimeout(() => {
+      const sp = sasExitSpawn(); player.x = sp.x; player.y = 10 * TS;
+      snapCamera(); render(); openTray();
+    }, 120);
   }
+  if (kind === 'build') setTimeout(() => { snapCamera(); render(); openTray(); }, 160);
+  if (kind === 'place') setTimeout(() => { snapCamera(); render(); enterPlacement('room', 'dortoir'); }, 200);
+  if (kind === 'dig') setTimeout(() => { player.dir = Math.PI; snapCamera(); render(); syncHUD(true); }, 160);
 }
 
 /* =========================================================================
@@ -4887,7 +5491,7 @@ function boot() {
     endNight,
     newGame: () => startNewGame(true),
     maps: () => ({ CITY, BUNKER, POIS, GUARDS }),
-    version: '1.0.0'
+    version: '1.1.0'
   };
 }
 boot();

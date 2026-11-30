@@ -5,7 +5,7 @@ Jeu de survie, de fouille et de construction, vue du dessus, pixel art procédur
 **Jouer en ligne :** https://louskyfly.github.io/le-dernier-bunker/  
 **Salle de jeux :** https://louskyfly.github.io/salle-de-jeux/
 
-> **V1.0 — boucle longue.** 15 à 20 minutes pour la première évacuation, puis une **garde perpétuelle** : contrats quotidiens, cinq modificateurs de nuit, trois survivants à recruter et affecter, réserves qui réapparaissent chaque aube.
+> **V1.1 — chantier libre.** 15 à 20 minutes pour la première évacuation, puis une **garde perpétuelle**. Le bunker n'est plus un plan fixe : creuse la roche, place les six salles où tu veux, ajoute jusqu'à quatre tourelles. Contrats quotidiens, modificateurs de nuit, trois survivants à recruter et réserves qui réapparaissent chaque aube.
 
 ---
 
@@ -29,10 +29,10 @@ Un double-clic sur `index.html` fonctionne aussi, mais certains navigateurs rest
 ### Tests intégrés
 
 - Autotest : <http://127.0.0.1:8123/index.html?selftest=1>
-  - **27 tests** : sauvegarde/checksum, backup, import/export, normalisation, économie, production hors ligne, chantiers, vagues, modificateurs, aube, équipe, rations, radio, contrats, réserves quotidiennes, boucle complète.
+  - **31 tests** : sauvegarde/checksum, backup, import/export, normalisation, économie, production hors ligne, chantiers, vagues, modificateurs, aube, équipe, rations, radio, contrats, réserves, creusement, placement libre, tourelles, cheminement des ennemis, boucle complète.
   - N'écrit jamais dans la sauvegarde du joueur.
 - Scènes de contrôle (dev, sans sauvegarde) :
-  - `?dev=city` · `?dev=cityfar` · `?dev=rooms` · `?dev=night&advance=20` · `?dev=dawn` · `?dev=end`.
+  - `?dev=city` · `?dev=cityfar` · `?dev=build` · `?dev=place` · `?dev=dig` · `?dev=rooms` · `?dev=night&advance=20` · `?dev=dawn` · `?dev=end`.
 - Vérification syntaxe : `node --check` sur le script extrait.
 
 ---
@@ -42,7 +42,7 @@ Un double-clic sur `index.html` fonctionne aussi, mais certains navigateurs rest
 | Action | Tactile | Clavier |
 |---|---|---|
 | Se déplacer | Joystick, n'importe où dans la moitié gauche | `ZQSD` / `WASD` / flèches |
-| Action / zapper | Gros bouton orange (maintenir pour zapper) | `E` ou `Espace` |
+| Action / creuser / zapper | Gros bouton orange (maintenir pour creuser ou zapper) | `E` ou `Espace` |
 | Aménager | `AMÉNAGER` | `B` |
 | Verrouiller le sas / nuit | `NUIT` dans le bunker | via pause |
 | Contrats du jour | Icône presse-papiers | `C` |
@@ -65,8 +65,10 @@ Un double-clic sur `index.html` fonctionne aussi, mais certains navigateurs rest
 
 ### Le bunker
 
-- Six salles : **Sas, Dortoir, Hydroponie, Pompage, Atelier, Radio**, trois niveaux chacune.
-- Un seul chantier à la fois, avec compte à rebours persistant, même hors ligne.
+- **Chantier libre** : une grande chambre rocheuse, six salles à **placer où tu veux** (Sas fixe, Dortoir, Hydroponie, Pompage, Atelier, Radio), trois niveaux chacune.
+- **Creuser** : la roche se perce au bouton ACTION (maintenir) ; chaque tunnel agrandit le bunker et peut rapporter des pièces.
+- **Tourelles** : jusqu'à quatre modules de défense, placés librement, avec trois niveaux et ligne de vue.
+- Ghost de placement, validation du sol, coût, chantier de 12 s ; un seul chantier de salle à la fois, persistant même hors ligne.
 - Eau, vivres, pièces, production continue, plafonds de stockage, réparation payante.
 - **Dortoir** : capacité de 2, 3 puis 4 survivants.
 - **Équipe** : MIRA + **NOA** (médic), **SILEX** (ingénieur) et **BRUNO** (garde), récupérables dans des capsules en ville.
@@ -114,9 +116,10 @@ Un double-clic sur `index.html` fonctionne aussi, mais certains navigateurs rest
 
 ## Décisions de design
 
-- **Plan de bunker fixe + zoom adaptatif** : les six salles restent lisibles au doigt.
+- **Bunker excavable + placement libre** : on creuse la roche, puis on pose les modules sur le sol ; le fantôme de placement suit le robot et valide le terrain.
+- **Six salles uniques + tourelles répétables** : assez de liberté pour dessiner son bunker, sans perdre la lisibilité des modules au doigt.
 - **Ville générée par graine** et chunks en cache ; brouillard et butin persistés.
-- **Économie tendue** : la radio est l'objectif, l'équipe et les contrats créent la boucle longue.
+- **Économie tendue** : la radio est l'objectif, l'équipe et les contrats créent la boucle longue ; le creusement offre un revenu lent.
 - **Contrats et caches quotidiens** pour que la garde puisse durer sans être bloquée par l'épuisement du butin.
 - **Nuit modifiée** à chaque jour dès la nuit 2 pour varier les défenses.
 - **Sauvegarde défensive** prioritaire sur la fluidité des menus.
@@ -130,6 +133,7 @@ Un double-clic sur `index.html` fonctionne aussi, mais certains navigateurs rest
 - Pas de musique continue, seulement des bruitages.
 - Un seul quartier généré, trois types d'ennemis.
 - Pas de test sur iPad Safari physique ; vérifié dans Chromium en 1440 × 900 et en viewport étroit.
+- Pas encore de déplacement/démolition d'une salle déjà construite : le plan se choisit au placement.
 - Les niveaux 3 de certaines salles restent des puits de pièces ; l'équipe et la garde perpétuelle leur donnent davantage de valeur.
 - Un seul slot + backup + export.
 
