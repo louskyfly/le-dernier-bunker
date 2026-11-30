@@ -1,38 +1,39 @@
 # Le Dernier Bunker
 
-Jeu de survie et de construction, vue du dessus, pixel art procédural, pensé pour iPad en paysage et jouable au doigt. **Un seul fichier `index.html`**, CSS/JS inline, canvas 2D, zéro dépendance runtime.
+Jeu de survie, de fouille et de construction, vue du dessus, pixel art procédural, pensé pour iPad en paysage et jouable au doigt. **Un seul fichier `index.html`**, CSS/JS inline, canvas 2D, zéro dépendance runtime.
 
-> **État : première version jouable (vertical slice).** Boucle complète de 15 à 20 minutes : fouille de la ville, aménagement du bunker, trois nuits de défense, réparation de la radio, deux fins.
+**Jouer en ligne :** https://louskyfly.github.io/le-dernier-bunker/  
+**Salle de jeux :** https://louskyfly.github.io/salle-de-jeux/
+
+> **V1.0 — boucle longue.** 15 à 20 minutes pour la première évacuation, puis une **garde perpétuelle** : contrats quotidiens, cinq modificateurs de nuit, trois survivants à recruter et affecter, réserves qui réapparaissent chaque aube.
 
 ---
 
 ## Lancer et tester
 
-### Recommandé (sauvegarde fiable)
+### En ligne
 
-Dans le dossier du jeu :
+Ouvrir <https://louskyfly.github.io/le-dernier-bunker/>. La version est aussi accessible depuis la Salle de jeux.
+
+### En local (sauvegarde fiable)
 
 ```powershell
+cd C:\Users\Lucas\Documents\Jeux\le-dernier-bunker
 python -m http.server 8123 --bind 127.0.0.1
 ```
 
-Puis ouvrir <http://127.0.0.1:8123/>.
+Puis <http://127.0.0.1:8123/>.
 
-Un simple double-clic sur `index.html` fonctionne aussi, mais certains navigateurs restreignent `localStorage` sur `file://` ; le jeu affiche alors un avertissement au moment de sauvegarder. Le serveur local est donc la méthode recommandée.
+Un double-clic sur `index.html` fonctionne aussi, mais certains navigateurs restreignent `localStorage` sur `file://`.
 
 ### Tests intégrés
 
-- Autotest complet : <http://127.0.0.1:8123/index.html?selftest=1>
-  - 20 tests : sauvegarde/checksum, backup, import/export, normalisation, économie, production hors ligne, chantiers, vagues, aube, MIRA, radio, boucle complète.
+- Autotest : <http://127.0.0.1:8123/index.html?selftest=1>
+  - **27 tests** : sauvegarde/checksum, backup, import/export, normalisation, économie, production hors ligne, chantiers, vagues, modificateurs, aube, équipe, rations, radio, contrats, réserves quotidiennes, boucle complète.
   - N'écrit jamais dans la sauvegarde du joueur.
 - Scènes de contrôle (dev, sans sauvegarde) :
-  - `?dev=city` : ville au sas.
-  - `?dev=cityfar` : ville près d'un module radio.
-  - `?dev=rooms` : bunker avec les six salles, plateau d'aménagement ouvert.
-  - `?dev=night&advance=20` : nuit, simulation avant rendu.
-  - `?dev=dawn` : bilan de nuit avec radio prête.
-  - `?dev=end` : écran de fin.
-- Vérification de syntaxe : extraire le script et `node --check`.
+  - `?dev=city` · `?dev=cityfar` · `?dev=rooms` · `?dev=night&advance=20` · `?dev=dawn` · `?dev=end`.
+- Vérification syntaxe : `node --check` sur le script extrait.
 
 ---
 
@@ -41,11 +42,12 @@ Un simple double-clic sur `index.html` fonctionne aussi, mais certains navigateu
 | Action | Tactile | Clavier |
 |---|---|---|
 | Se déplacer | Joystick, n'importe où dans la moitié gauche | `ZQSD` / `WASD` / flèches |
-| Action contextuelle / zapper | Gros bouton orange (maintenir pour zapper) | `E` ou `Espace` |
-| Aménager le bunker | Bouton `AMÉNAGER` | `B` |
-| Verrouiller le sas / passer la nuit | Bouton `NUIT` dans le bunker | via pause |
-| Carte | Icône carte | `M` |
-| Aide | Icône point d'interrogation | `H` |
+| Action / zapper | Gros bouton orange (maintenir pour zapper) | `E` ou `Espace` |
+| Aménager | `AMÉNAGER` | `B` |
+| Verrouiller le sas / nuit | `NUIT` dans le bunker | via pause |
+| Contrats du jour | Icône presse-papiers | `C` |
+| Carte / rentrer au sas | Icône carte | `M` |
+| Aide | Icône `?` | `H` |
 | Pause | Icône pause | `Échap` |
 
 ---
@@ -54,67 +56,82 @@ Un simple double-clic sur `index.html` fonctionne aussi, mais certains navigateu
 
 ### La ville
 
-- Carte en tuiles déterministe (graine sauvegardée), 112 × 88 tuiles : rues, ruines, bâtiments, place du bunker, irradiations, épaves, barricades.
-- Brouillard de guerre progressif, minimap des zones explorées.
-- ~40 points de fouille : eau, vivres, pièces, médicaments, **3 modules radio** répartis dans les bâtiments lointains.
-- Rôdeurs diurnes, dégâts de radiation, rappel d'urgence du sas à la tombée du jour.
-- Action **Scanner** : élargit le brouillard et indique la direction du prochain écho.
+- Carte en tuiles déterministe (graine sauvegardée) : rues, ruines, place du bunker, irradiations, épaves, barricades, lampes.
+- Brouillard de guerre progressif, minimap, scanner directionnel.
+- Points de fouille : eau, vivres, pièces, médicaments, **3 modules radio**, **3 capsules de survivants**.
+- Rôdeurs diurnes, dégâts de radiation, rappel d'urgence à la tombée du jour.
+- **Réserves de secours** : de nouvelles caisses/barils/débris apparaissent chaque aube (4 à 8 selon la durée de la garde) pour alimenter les longues parties.
+- **Rentrer au sas** depuis la carte, avec 10 secondes de jour en moins.
 
 ### Le bunker
 
-- Six salles : **Sas, Dortoir, Hydroponie, Pompage, Atelier, Radio**, chacune aménageable et améliorable sur 3 niveaux.
-- Un seul chantier à la fois, avec compte à rebours persistant (il continue même hors ligne).
-- Trois ressources : eau, vivres, pièces. Production continue des salles, plafonnée.
-- **MIRA** : réveillée par le dortoir, à nourrir (2 eaux + 2 rations par aube), moral, repas et conversation une fois par jour ; moral ≥ 70 = +15 % de production.
-- Défense : sas, tourelle automatique aux niveaux 2 et 3, réparation payante des salles.
-- Radio : niveau 2 + 3 modules + 15 pièces + 50 s de réparation, puis une dernière nuit avant l'évacuation.
+- Six salles : **Sas, Dortoir, Hydroponie, Pompage, Atelier, Radio**, trois niveaux chacune.
+- Un seul chantier à la fois, avec compte à rebours persistant, même hors ligne.
+- Eau, vivres, pièces, production continue, plafonds de stockage, réparation payante.
+- **Dortoir** : capacité de 2, 3 puis 4 survivants.
+- **Équipe** : MIRA + **NOA** (médic), **SILEX** (ingénieur) et **BRUNO** (garde), récupérables dans des capsules en ville.
+  - Affectation à un poste ; production +20 % par personne, +35 % avec le bon rôle.
+  - Radio : −12 s pour MIRA, −6 s pour un autre opérateur.
+  - Sas : tourelle +20 %, +15 % pour un garde.
+  - Dortoir : +2 moral à l'aube (+2 avec un médic).
+  - Moral moyen ≥ 70 : productions +15 %.
+- **MIRA** et l'équipe : moral, rations, conversation, postes.
+- Radio : niveau 2 + 3 modules + 15 pièces + réparation de 24 à 50 s selon l'équipe.
 
-### La nuit
+### Les nuits
 
-- Vagues croissantes (rôdeurs, pillards, colosses), ciblage des salles, dégâts, avaries, tourelle du sas.
-- Le gardien zappe au corps à corps, peut tomber en panne (bilan de nuit, pénalité, pas de game over définitif).
-- Bilan d'aube : rôdeurs neutralisés, dégâts, rations, moral, pièces de récupération.
-- Deux fins : **évacuer** ou **rester et reconstruire**.
+- Vagues croissantes : rôdeurs, pillards, colosses ; ciblage des salles, dégâts, tourelle du sas.
+- **Modificateurs** dès la nuit 2 : Horde, Coupure (tourelle et lumière), Pillage (dégâts et butin), Pluie de cendre, Colosse, Nuit calme.
+- Le gardien peut tomber en panne : bilan de nuit, pénalité, pas de game over définitif.
+- Bilan d'aube : dégâts, rations, moral moyen, pièces, menace de la nuit.
+
+### Longue durée
+
+- **Contrats quotidiens** : trois objectifs tirés à l'aube (ratissage, nettoyage, eau, vivres, ferraille, chantier, module rare), récompensés automatiquement. Le presse-papiers affiche la progression.
+- **Garde perpétuelle** : après la réparation radio, on peut évacuer **ou** rester. Rester enchaîne les jours ; chaque aube redonne le choix d'évacuer, avec des nuits toujours plus dures, des modificateurs et un record de nuits.
+- **Caches quotidiens** et production pour tenir sur la durée.
+- Deux fins possibles : **évacuer** ou **mettre fin à la garde** depuis la pause.
 
 ### Sauvegarde
 
-- Schéma versionné (`SCHEMA = 1`), migration prévue.
-- Enveloppe `{v, t, c, d}` avec checksum FNV-1a.
+- Schéma versionné (`SCHEMA = 1`), migration et normalisation défensive.
+- Enveloppe `{v, t, c, d}` et checksum FNV-1a.
 - Sauvegarde principale + backup ; restauration automatique du backup si le principal est illisible.
 - Export/import JSON (fichier ou texte), validation avant remplacement.
 - **Aucune nouvelle partie silencieuse** : sauvegarde illisible → écran de récupération explicite.
-- États transitoires persistés : minuterie du jour, vague en cours (ennemis, cibles, PV), chantier, production, réparation radio, brouillard, butin, gardes tués, position, moral, rapport d'aube.
-- Autosave toutes les 12 s, sur changement de visibilité, avant déchargement et aux moments clés.
+- Persistance : minuterie du jour, vague (ennemis, PV, cibles), chantier, production, réparation radio, brouillard, butin, gardes tués, position, moral, contrats, compteurs du jour, équipe, affectations, réserves quotidiennes, rapport d'aube.
+- Autosave toutes les 12 s, sur visibilité, avant déchargement et aux moments clés.
 
 ### Accessibilité et confort
 
-- Libellés ARIA sur les boutons-icônes, focus visible cyan, piège de focus dans les fenêtres, `aria-live` pour les messages.
-- `prefers-reduced-motion` respecté (particules, secousses, animations).
-- Textes en français, contrastes soutenus, cibles tactiles ≥ 42 px.
-- Pause réelle : la simulation et le rendu canvas s'arrêtent.
-- Aide intégrée, journal d'objectifs, retours sonores procéduraux (WebAudio) désactivables.
+- Libellés ARIA sur les boutons-icônes, focus visible, piège de focus incluant les sélecteurs, `aria-live`.
+- `prefers-reduced-motion` respecté.
+- Textes français, contrastes soutenus, cibles tactiles ≥ 42 px.
+- Pause réelle : simulation et rendu canvas arrêtés.
+- Aide intégrée, contrats, journal d'objectifs, bruitages procéduraux désactivables.
 
 ---
 
 ## Décisions de design
 
-- **Top-down 16 px / zoom 2** en ville, **zoom adaptatif 1,5** dans le bunker pour voir les six salles d'un coup.
-- Identité **rouille / béton / vert-de-gris / néons ambre et cyan** ; sprites et mobilier entièrement procéduraux, aucune image externe.
-- Le bunker est un **plan fixe** plutôt qu'une construction libre : lisible au doigt, les arbitrages portent sur les niveaux et les ressources.
-- La boucle économique est **volontairement serrée** : il faut fouiller pour financer le dortoir, la radio et sa réparation ; l'atelier et les nuits apportent un revenu de secours.
-- La nuit se joue **dans le bunker**, en défense de couloir, pour tenir une session iPad courte.
-- Sauvegarde **défensive** : le backup et la récupération explicite sont prioritaires sur la fluidité du menu.
+- **Plan de bunker fixe + zoom adaptatif** : les six salles restent lisibles au doigt.
+- **Ville générée par graine** et chunks en cache ; brouillard et butin persistés.
+- **Économie tendue** : la radio est l'objectif, l'équipe et les contrats créent la boucle longue.
+- **Contrats et caches quotidiens** pour que la garde puisse durer sans être bloquée par l'épuisement du butin.
+- **Nuit modifiée** à chaque jour dès la nuit 2 pour varier les défenses.
+- **Sauvegarde défensive** prioritaire sur la fluidité des menus.
+- La salle de jeux ouvre le jeu en iframe de même origine : la sauvegarde est partagée, le jeu se met à jour avec GitHub Pages.
 
 ---
 
 ## Limites connues / suite
 
-- Pas encore de service worker ni de PWA hors-ligne installable (prévu par le brief).
-- Pas de musique d'ambiance continue, seulement des bruitages procéduraux.
-- Contenu : un seul quartier, six salles, deux types d'ennemis + un colosse, deux fins.
-- Les améliorations de radio au niveau 3 et certaines salles sont surtout des puits de pièces ; leur rôle pourra être étoffé.
-- Pas de sauvegardes multiples (un slot + backup + export).
-- Pas de test automatisé du rendu sur Safari/iPad physique ; le slice a été vérifié dans Chromium, en 1440 × 900 et en viewport étroit.
+- Pas encore de service worker ni de PWA hors-ligne installable.
+- Pas de musique continue, seulement des bruitages.
+- Un seul quartier généré, trois types d'ennemis.
+- Pas de test sur iPad Safari physique ; vérifié dans Chromium en 1440 × 900 et en viewport étroit.
+- Les niveaux 3 de certaines salles restent des puits de pièces ; l'équipe et la garde perpétuelle leur donnent davantage de valeur.
+- Un seul slot + backup + export.
 
 ---
 

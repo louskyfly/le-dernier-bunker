@@ -78,6 +78,9 @@
   .ibtn svg{width:22px;height:22px}
   .ibtn:active{transform:translateY(2px);background:#24312d}
   .ibtn[aria-pressed="true"]{color:var(--amber);border-color:#ffb45455}
+  .ibtn{position:relative}
+  .ibtn .badge{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--amber);
+    color:#241405;font:800 10px/16px var(--mono);text-align:center;padding:0 3px;border:1px solid #0b1110}
 
   #miraChip{position:absolute;left:calc(10px + var(--sl));top:calc(58px + var(--st));display:flex;align-items:center;gap:9px;
     padding:5px 11px 5px 6px;border-radius:11px;background:#0b1110e0;border:1px solid #ffffff1f;
@@ -257,7 +260,7 @@
   .pips{display:flex;gap:4px;margin:6px 0}
   .pips i{width:22px;height:6px;border-radius:3px;background:#ffffff1f}
   .pips i.on{background:var(--amber)}
-  .progress{height:10px;background:#00000099;border:1px solid #ffffff22;border-radius:5px;overflow:hidden;margin:8px 0}
+  .progress{height:10px;background:#00000099;border:1px solid #ffffff33;border-radius:5px;overflow:hidden;margin:8px 0}
   .progress i{display:block;height:100%;background:linear-gradient(90deg,#3b8f7f,#63e6d6);transition:width .25s}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .statBox{background:#ffffff08;border:1px solid #ffffff14;border-radius:10px;padding:8px 10px}
@@ -270,6 +273,28 @@
   .miraPortrait:after{content:"";position:absolute;left:29px;top:35px;width:4px;height:3px;background:#24170f;box-shadow:12px 0 #24170f}
   .miraHead{display:flex;gap:13px;align-items:center}
   .miraHead .info{flex:1}
+  .crewCard{display:flex;gap:9px;align-items:center;background:#ffffff08;border:1px solid #ffffff14;border-radius:10px;padding:8px 9px;margin-top:7px;flex-wrap:wrap}
+  .crewAva{width:38px;height:38px;border-radius:50%;background:var(--cc,#d8a05a);color:#18120b;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff40;flex:0 0 auto}
+  .crewBody{flex:1;min-width:150px}
+  .crewTop{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .crewTop b{font-size:15px}
+  .crewTop span{font-size:10px;color:var(--muted)}
+  .crewTop em{margin-left:auto;font:700 10.5px var(--mono);font-style:normal;color:var(--amber2)}
+  .crewSelect{width:100%;margin-top:3px;background:#0c1311;color:#e8e2d1;border:1px solid #ffffff2b;border-radius:6px;padding:5px 6px;font-size:12px}
+  .crewActs{display:flex;flex-direction:column;gap:4px}
+  .miniBtn{background:#ffffff12;border:1px solid #ffffff22;border-radius:6px;padding:5px 8px;font-size:10.5px;font-weight:700;color:#e8e2d1}
+  .miniBtn:disabled{opacity:.35}
+  .contract{display:flex;gap:10px;align-items:flex-start;background:#ffffff08;border:1px solid #ffffff14;border-radius:10px;padding:9px 10px;margin-top:8px}
+  .contract.done{opacity:.6;border-color:#9ccf7a55}
+  .contract .ci{width:34px;height:34px;border-radius:8px;background:#ffffff0d;display:flex;align-items:center;justify-content:center;color:var(--amber);flex:0 0 auto}
+  .contract .ci svg{width:19px;height:19px}
+  .contract .cb{flex:1;min-width:0}
+  .contract .ct{font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .contract .ct .rare{font:700 8px/1 var(--mono);letter-spacing:.08em;color:var(--cyan);border:1px solid #63e6d666;border-radius:4px;padding:2px 4px}
+  .contract .cd{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.3}
+  .contract .creward{font-family:var(--mono);font-size:11.5px;color:#ffe0ad;margin-top:4px;letter-spacing:.01em}
+  .contract .cs{font:700 9px/1.2 var(--mono);letter-spacing:.08em;color:var(--muted);flex:0 0 auto;text-align:right}
+  .contract.done .cs{color:var(--green)}
   .miraHead .name{font-size:20px;font-weight:900}
   .miraHead .role{font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.08em;margin-top:2px}
 
@@ -350,6 +375,7 @@
       <div id="objective" aria-live="polite"><div class="k">Objectif</div><div class="t" id="objText">Sors du bunker et fouille le quartier.</div></div>
     </div>
     <div class="topRight">
+      <button class="ibtn" id="btnContracts" aria-label="Contrats du jour" title="Contrats"><svg class="ico"><use href="#i-clipboard"/></svg><span class="badge" id="contractBadge">0</span></button>
       <button class="ibtn" id="btnMap" aria-label="Ouvrir la carte du secteur" title="Carte (M)"><svg class="ico"><use href="#i-map"/></svg></button>
       <button class="ibtn" id="btnHelp" aria-label="Aide et commandes" title="Aide (H)"><svg class="ico"><use href="#i-help"/></svg></button>
       <button class="ibtn" id="btnSound" aria-label="Couper le son" title="Son" aria-pressed="true"><svg class="ico"><use href="#i-sound"/></svg></button>
@@ -359,7 +385,7 @@
 
   <button id="miraChip" class="hidden" aria-label="État et actions de MIRA">
     <div class="face" aria-hidden="true"></div>
-    <div><b>MIRA</b><small id="miraSub">MORAL 62</small><div class="mbar"><i id="miraBar" style="width:62%"></i></div></div>
+    <div><b id="miraName">MIRA</b><small id="miraSub">MORAL 62</small><div class="mbar"><i id="miraBar" style="width:62%"></i></div></div>
     <span class="go">›</span>
   </button>
 
@@ -414,13 +440,13 @@
     <p class="tagline">La ville est morte, mais sous le béton, une chambre froide respire encore. Tu es <b>GARDIEN-7</b>. Fouille, aménage, tiens la nuit, et ramène les survivants à l'aube.</p>
     <div class="titleActions">
       <button class="tbtn primary" id="btnContinue"><svg class="ico"><use href="#i-play"/></svg><span class="grow">CONTINUER<small id="continueInfo">Aucune sauvegarde</small></span></button>
-      <button class="tbtn" id="btnNew"><svg class="ico"><use href="#i-plus"/></svg><span class="grow">NOUVELLE PARTIE<small>15 à 20 minutes · 3 nuits</small></span></button>
+      <button class="tbtn" id="btnNew"><svg class="ico"><use href="#i-plus"/></svg><span class="grow">NOUVELLE PARTIE<small>15 à 20 min · 3 nuits + garde perpétuelle</small></span></button>
       <div class="titleRow">
         <button class="tbtn" id="btnImportTitle" style="flex:1"><svg class="ico"><use href="#i-upload"/></svg>IMPORTER</button>
         <button class="tbtn" id="btnSoundTitle" style="flex:1" aria-pressed="true"><svg class="ico"><use href="#i-sound"/></svg><span id="sndLabel">SON ON</span></button>
       </div>
     </div>
-    <div class="titleFoot"><span class="haz"></span>V 0.9 · VERTICAL SLICE<br>Tactile iPad paysage · Clavier ZQSD / flèches · E / Espace</div>
+    <div class="titleFoot"><span class="haz"></span>V 1.0 · GARDE PERPÉTUELLE<br>Tactile iPad paysage · Clavier ZQSD / flèches · E / Espace</div>
   </div>
 </div>
 
@@ -458,6 +484,7 @@
   <symbol id="i-scan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></symbol>
   <symbol id="i-dooropen" viewBox="0 0 24 24"><path d="M4 21V4h10v17M14 21h6"/><path d="M11 12h.01"/><path d="M17 13l3-3-3-3"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/><path d="M16 6h.01M19 9h.01"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M8 5H6v16h12V5h-2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M9 11h6M9 15h4"/></symbol>
 </svg>
 
 <script>
@@ -516,6 +543,259 @@ const T = Object.freeze({
 const SOLID_TILES = new Set([T.WALL, T.BWALL]);
 
 const ROOM_ORDER = ['sas', 'dortoir', 'hydro', 'pompe', 'atelier', 'radio'];
+const NIGHT_MODS = {
+  horde: { name: 'HORDE', desc: '+4 rôdeurs dans la vague', icon: 'i-bolt' },
+  coupure: { name: 'COUPURE', desc: 'Tourelle hors service, éclairage d\'urgence', icon: 'i-bolt' },
+  pillage: { name: 'PILLAGE', desc: 'Les salles subissent +30 % de dégâts, mais les morts lâchent des pièces', icon: 'i-coin' },
+  colosse: { name: 'COLOSSE', desc: 'Un colosse ouvre la marche', icon: 'i-shield' },
+  cendre: { name: 'PLUIE DE CENDRE', desc: 'Vagues plus rapides, ennemis plus fragiles', icon: 'i-clock' },
+  calme: { name: 'NUIT CALME', desc: 'Aucun incident, +2 pièces au matin', icon: 'i-moon' }
+};
+function rollNightMods(n, endless) {
+  if (n <= 1) return [];
+  if (Math.random() < .12) return ['calme'];
+  const pool = ['horde', 'coupure', 'pillage', 'cendre'];
+  const mods = [pool[(Math.random() * pool.length) | 0]];
+  if (n >= 3 && Math.random() < .45) mods.push('colosse');
+  if (mods.length === 0) mods.push('horde');
+  return mods;
+}
+function nightModNames(N) {
+  if (!N || !N.mods || !N.mods.length) return 'VAGUE';
+  return N.mods.map(id => (NIGHT_MODS[id] || {}).name || id).join(' · ');
+}
+const RECRUIT_DEFS = [
+  { id: 'noa', name: 'NOA', role: 'medic', roleName: 'Médic', color: '#9ccf7a', avatar: 'N', desc: 'Ancienne infirmière de campagne. Stabilise le moral et les blessés.' },
+  { id: 'silex', name: 'SILEX', role: 'engineer', roleName: 'Ingénieur', color: '#6db6e8', avatar: 'S', desc: 'Mécano des tunnels. Optimise les productions et les réparations.' },
+  { id: 'bruno', name: 'BRUNO', role: 'guard', roleName: 'Garde', color: '#e2763d', avatar: 'B', desc: 'Ancien vigile. Renforce la tourelle du sas et l\'ordre.' }
+];
+function recruitDef(id) { return RECRUIT_DEFS.find(r => r.id === id) || RECRUIT_DEFS[0]; }
+const ROLE_BONUS = { medic: 'dortoir', engineer: 'hydro', guard: 'sas', radio: 'radio' };
+const C_INFO = {
+  loot: { title: 'Ratissage', icon: 'i-scan', desc: 'Fouiller des points d\'intérêt' },
+  kill: { title: 'Nettoyage', icon: 'i-bolt', desc: 'Neutraliser des rôdeurs' },
+  water: { title: 'Ration d\'eau', icon: 'i-water', desc: 'Rapporter de l\'eau' },
+  food: { title: 'Cantine', icon: 'i-food', desc: 'Rapporter des vivres' },
+  coins: { title: 'Ferraille', icon: 'i-coin', desc: 'Récupérer des pièces en fouillant' },
+  built: { title: 'Chantier', icon: 'i-hammer', desc: 'Terminer un chantier' },
+  module: { title: 'Fréquence perdue', icon: 'i-radio', desc: 'Trouver un module radio' }
+};
+function emptyToday() {
+  return { loot: 0, kills: 0, water: 0, food: 0, coins: 0, built: 0, modules: 0 };
+}
+function rollContracts() {
+  if (!G) return;
+  const day = G.day;
+  const pool = [
+    () => ({ type: 'loot', need: 4 + Math.min(4, Math.floor(day / 2)) + (Math.random() * 2 | 0) }),
+    () => ({ type: 'kill', need: 2 + Math.min(3, Math.floor(day / 3)) + (Math.random() * 2 | 0) }),
+    () => ({ type: Math.random() < .5 ? 'water' : 'food', need: 4 + Math.min(4, Math.floor(day / 2)) + (Math.random() * 2 | 0) }),
+    () => ({ type: 'coins', need: 10 + day * 2 + (Math.random() * 6 | 0) }),
+    () => ({ type: 'built', need: 1 })
+  ];
+  if (day >= 2 && G.res.mods < 3 && !G.radio.ready) pool.push(() => ({ type: 'module', need: 1, rare: true }));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const picked = [];
+  const seen = new Set();
+  for (const make of pool) {
+    const c = make();
+    if (seen.has(c.type)) continue;
+    seen.add(c.type); picked.push(c);
+    if (picked.length === 3) break;
+  }
+  G.contracts = {
+    day, list: picked.map((c, i) => {
+      const rare = !!c.rare;
+      return {
+        id: 'c' + day + '-' + i, type: c.type, need: c.need, rare, claimed: false,
+        reward: {
+          coins: 8 + day * 2 + (rare ? 10 : 0) + (Math.random() * 6 | 0),
+          food: c.type === 'food' ? 4 : 2,
+          water: c.type === 'water' ? 4 : 2,
+          morale: rare ? 7 : 4,
+          module: rare ? 1 : 0
+        }
+      };
+    })
+  };
+}
+function ensureDayContent() {
+  if (!G) return;
+  if (!G.today) G.today = emptyToday();
+  if (!G.contracts || G.contracts.day !== G.day || !Array.isArray(G.contracts.list) || !G.contracts.list.length) {
+    G.today = emptyToday();
+    rollContracts();
+  }
+  if (!Array.isArray(G.extras)) G.extras = [];
+}
+function contractValue(c) {
+  if (!G || !G.today) return 0;
+  switch (c.type) {
+    case 'loot': return G.today.loot;
+    case 'kill': return G.today.kills;
+    case 'water': return G.today.water;
+    case 'food': return G.today.food;
+    case 'coins': return G.today.coins;
+    case 'built': return G.today.built;
+    case 'module': return G.today.modules;
+    default: return 0;
+  }
+}
+function contractRewardText(r) {
+  const bits = ['+' + r.coins + ' pièces'];
+  if (r.food) bits.push('+' + r.food + ' vivres');
+  if (r.water) bits.push('+' + r.water + ' eau');
+  if (r.module) bits.push('+1 module');
+  if (r.morale) bits.push('moral +' + r.morale);
+  return bits.join(' · ');
+}
+function checkContracts() {
+  if (!G || !G.contracts || !Array.isArray(G.contracts.list) || G.phase === 'end') return;
+  let gained = [];
+  for (const c of G.contracts.list) {
+    if (c.claimed) continue;
+    if (contractValue(c) >= c.need) {
+      c.claimed = true;
+      G.stats.contracts = (G.stats.contracts || 0) + 1;
+      const r = c.reward || { coins: 8, food: 2, water: 2, morale: 3 };
+      addRes('coins', r.coins, true);
+      addRes('food', r.food, true);
+      addRes('water', r.water, true);
+      if (r.module) addRes('mods', r.module, true);
+      if (G.survivor.awake && r.morale) G.survivor.morale = clamp(G.survivor.morale + r.morale, 0, 100);
+      gained.push(C_INFO[c.type].title + ' — ' + contractRewardText(r));
+    }
+  }
+  if (gained.length) {
+    toast('CONTRAT REMPLI · ' + gained.join(' / '), 'good', 4200);
+    AFX.play('done');
+    saveGame('contract');
+    syncHUD(true);
+  }
+}
+function spawnDailyCaches(count) {
+  if (!G || !CITY) return;
+  const n = count || (4 + Math.min(4, Math.floor(G.day / 3)));
+  const types = ['water', 'water', 'food', 'food', 'scrap', 'scrap', 'med'];
+  for (let i = 0; i < n; i++) {
+    let spot = null;
+    for (let tries = 0; tries < 80 && !spot; tries++) {
+      const tx = 4 + (Math.random() * (CITY_W - 8) | 0), ty = 4 + (Math.random() * (CITY_H - 8) | 0);
+      const t = mget(CITY, tx, ty);
+      if (![T.ASH, T.PLAZA, T.RUBBLE, T.ROAD].includes(t)) continue;
+      if (dist(tx, ty, ENTRANCE.x, ENTRANCE.y) < 12) continue;
+      if (POIS.some(p => !p.used && Math.abs(p.x / TS - tx) < 3 && Math.abs(p.y / TS - ty) < 3)) continue;
+      spot = [tx, ty];
+    }
+    if (!spot) continue;
+    const type = types[(Math.random() * types.length) | 0];
+    const extra = { id: 'x' + G.day + '-' + i + '-' + (Math.random() * 999 | 0), type, x: (spot[0] + .5) * TS, y: (spot[1] + .5) * TS, used: false, inside: false, cache: true };
+    G.extras.push(extra);
+    POIS.push(extra);
+  }
+  if (G.extras.length > 200) G.extras.splice(0, G.extras.length - 200);
+}
+function housingCapacity() {
+  const lvl = G ? G.rooms.dortoir.lvl : 0;
+  return lvl <= 0 ? 0 : lvl + 1;
+}
+function crewList() {
+  if (!G) return [];
+  const arr = [];
+  if (G.survivor.awake) {
+    arr.push({ key: 'mira', name: 'MIRA', role: 'radio', roleName: 'Opératrice radio', color: '#d8a05a', avatar: 'M', ref: G.survivor });
+  }
+  for (const r of G.recruits) {
+    const def = recruitDef(r.id);
+    arr.push({ key: def.id, name: def.name, role: def.role, roleName: def.roleName, color: def.color, avatar: def.avatar, ref: r, desc: def.desc });
+  }
+  return arr;
+}
+function crewCount() { return crewList().length; }
+function crewAverageMorale() {
+  const list = crewList();
+  if (!list.length) return 0;
+  return list.reduce((a, m) => a + m.ref.morale, 0) / list.length;
+}
+function getCrewMember(key) {
+  if (!G) return null;
+  if (key === 'mira') return G.survivor.awake ? { key, ...G.survivor, ref: G.survivor, name: 'MIRA', role: 'radio' } : null;
+  const r = G.recruits.find(x => x.id === key);
+  if (!r) return null;
+  const def = recruitDef(key);
+  return { key, ...r, ref: r, name: def.name, role: def.role };
+}
+function staffCount(roomId) {
+  return crewList().filter(m => m.ref.assigned === roomId).length;
+}
+function roomStaffBonus(roomId) {
+  if (!G || !G.rooms[roomId] || G.rooms[roomId].hp <= 0 || G.rooms[roomId].lvl <= 0) return 0;
+  let bonus = 0;
+  for (const m of crewList()) {
+    if (m.ref.assigned !== roomId) continue;
+    bonus += .2;
+    if (ROLE_BONUS[m.role] === roomId) bonus += .15;
+    else if (m.role === 'engineer' && ['hydro', 'pompe', 'atelier'].includes(roomId)) bonus += .15;
+  }
+  return Math.min(.6, bonus);
+}
+function radioRepairSeconds() {
+  let s = 50;
+  for (const m of crewList()) if (m.ref.assigned === 'radio') s -= (m.role === 'radio' ? 12 : 6);
+  return Math.max(24, s);
+}
+function setCrewAssignment(key, room) {
+  const m = getCrewMember(key);
+  if (!m) return;
+  m.ref.assigned = ROOM_ORDER.includes(room) ? room : 'none';
+  saveGame('assign');
+  syncHUD(true);
+  refreshMiraChip();
+  toast(m.name + (room === 'none' ? ' reste sans poste.' : ' rejoint ' + ROOM_DEFS[room].name + '.'), '', 1800);
+  if (modalOpen) openMira();
+}
+function feedCrew(key) {
+  const m = getCrewMember(key);
+  if (!m || m.ref.fedToday) return;
+  if (G.res.food < 1 || G.res.water < 1) { toast('Il faut 1 eau et 1 ration.', 'bad'); return; }
+  G.res.food--; G.res.water--;
+  m.ref.fedToday = true;
+  m.ref.morale = clamp(m.ref.morale + 10, 0, 100);
+  AFX.play('feed');
+  toast(m.name + ' reçoit une ration. Moral +10.', 'good');
+  saveGame('feed');
+  syncHUD(true);
+  openMira();
+}
+function talkCrew(key) {
+  const m = getCrewMember(key);
+  if (!m || m.ref.talkedToday) return;
+  m.ref.talkedToday = true;
+  m.ref.morale = clamp(m.ref.morale + 6, 0, 100);
+  AFX.play('click');
+  toast('Un moment avec ' + m.name + '. Moral +6.', 'good');
+  saveGame('talk');
+  syncHUD(true);
+  openMira();
+}
+function tryRecruit(p) {
+  if (!G.survivor.awake) { toast('Réveille d\'abord MIRA : elle saura accueillir le survivant.', 'bad', 3000); return; }
+  const cap = housingCapacity();
+  if (crewCount() >= cap) { toast('Dortoir plein (' + crewCount() + '/' + cap + '). Améliore le dortoir pour accueillir ' + 'un survivant de plus.', 'bad', 3600); return; }
+  const def = recruitDef(p.recruitId);
+  if (G.recruits.some(r => r.id === def.id)) { p.used = true; G.looted[p.id] = 1; return; }
+  p.used = true;
+  G.looted[p.id] = 1;
+  G.recruits.push({ id: def.id, morale: 62, assigned: 'none', fedToday: false, talkedToday: false });
+  G.stats.recruited = (G.stats.recruited || 0) + 1;
+  G.stats.looted++;
+  showBanner('SURVIVANT', def.name + ' REJOINT LE BUNKER', def.roleName + ' · ' + def.desc, 'dawn', 4400);
+  toast(def.name + ' rejoint l\'équipe. Ouvre la fiche ÉQUIPE pour l\'affecter.', 'good', 4400);
+  AFX.play('done');
+  sparkBurst(p.x, p.y - 4, 10, '#a9fff4');
+  saveGame('recruit');
+  syncHUD(true);
+}
 const ROOM_DEFS = {
   sas: {
     name: 'Sas', short: 'SAS', icon: 'i-door', color: '#e2763d',
@@ -527,7 +807,7 @@ const ROOM_DEFS = {
     name: 'Dortoir', short: 'DORTOIR', icon: 'i-bed', color: '#d8a05a',
     desc: 'Des couchettes, un casier, une capsule de stase. Le seul endroit où MIRA peut reprendre des forces.',
     cost: [12, 18, 26], maxHp: [100, 130, 160], max: 3,
-    perk: ['Réveille MIRA', 'Moral +8 au réveil', 'Moral +2 chaque aube']
+    perk: ['Réveille MIRA · capacité 2', 'Capacité 3 · moral +8 au réveil', 'Capacité 4 · moral +2 chaque aube']
   },
   hydro: {
     name: 'Hydroponie', short: 'HYDRO', icon: 'i-leaf', color: '#9ccf7a',
@@ -733,18 +1013,19 @@ function defaultState(seed) {
   rooms.sas.lvl = 1; rooms.sas.hp = ROOM_DEFS.sas.maxHp[0];
   return {
     v: SCHEMA, seed: seed || (Math.random() * 9007199254740991) | 0, createdAt: Date.now(),
-    day: 1, phase: 'day', timeLeft: DAY_LEN, finished: null,
+    day: 1, phase: 'day', timeLeft: DAY_LEN, finished: null, endless: false,
     res: { water: 4, food: 4, coins: 22, mods: 0 },
     hp: 100,
     p: { city: { x: (ENTRANCE.x + .5) * TS, y: (ENTRANCE.y + 2.4) * TS }, bunker: { x: 21.5 * TS, y: 7 * TS } },
     mode: 'bunker',
     rooms, build: null,
-    survivor: { awake: false, morale: 55, fedToday: false, talkedToday: false },
+    survivor: { awake: false, morale: 55, fedToday: false, talkedToday: false, assigned: 'none' }, recruits: [],
     radio: { ready: false, endAt: 0 },
+    contracts: { day: 0, list: [] }, today: { loot: 0, kills: 0, water: 0, food: 0, coins: 0, built: 0, modules: 0 }, extras: [],
     fog: [],
     looted: {}, guardsDead: {},
     night: null, pendingDawn: null,
-    stats: { killed: 0, looted: 0, spent: 0, nights: 0, waves: 0, built: 0, minutes: 0 },
+    stats: { killed: 0, looted: 0, spent: 0, nights: 0, waves: 0, built: 0, minutes: 0, bestNight: 0, contracts: 0, recruited: 0 },
     flags: { intro: false, tips: false, warned30: false, warned10: false, scanAt: 0 },
     logs: []
   };
@@ -775,9 +1056,32 @@ function normalizeState(d) {
   }
   g.rooms.sas.lvl = Math.max(1, g.rooms.sas.lvl);
   if (!g.rooms.sas.hp) g.rooms.sas.hp = ROOM_DEFS.sas.maxHp[g.rooms.sas.lvl - 1];
-  g.survivor = Object.assign({ awake: false, morale: 55, fedToday: false, talkedToday: false }, d.survivor || {});
+  g.survivor = Object.assign({ awake: false, morale: 55, fedToday: false, talkedToday: false, assigned: 'none' }, d.survivor || {});
   g.survivor.morale = clamp(Number(g.survivor.morale) || 0, 0, 100);
+  g.survivor.assigned = ROOM_ORDER.includes(g.survivor.assigned) ? g.survivor.assigned : 'none';
+  g.recruits = Array.isArray(d.recruits) ? d.recruits.filter(r => r && RECRUIT_DEFS.some(x => x.id === r.id)).slice(0, 3).map(r => ({
+    id: r.id,
+    morale: clamp(Number(r.morale) || 60, 0, 100),
+    assigned: ROOM_ORDER.includes(r.assigned) ? r.assigned : 'none',
+    fedToday: !!r.fedToday, talkedToday: !!r.talkedToday
+  })) : [];
+  const seenRecruits = new Set();
+  g.recruits = g.recruits.filter(r => { if (seenRecruits.has(r.id)) return false; seenRecruits.add(r.id); return true; });
   g.radio = Object.assign({ ready: false, endAt: 0 }, d.radio || {});
+  g.today = Object.assign(emptyToday(), d.today || {});
+  for (const k of Object.keys(g.today)) g.today[k] = clamp(Math.floor(Number(g.today[k]) || 0), 0, 9999);
+  if (d.contracts && typeof d.contracts === 'object' && Array.isArray(d.contracts.list)) {
+    g.contracts = {
+      day: Math.max(0, Math.floor(Number(d.contracts.day) || 0)),
+      list: d.contracts.list.filter(c => c && C_INFO[c.type] && Number.isFinite(c.need)).slice(0, 4).map(c => ({
+        id: String(c.id || ('c' + (c.type || 'x'))), type: c.type,
+        need: clamp(Math.floor(c.need) || 1, 1, 999), rare: !!c.rare, claimed: !!c.claimed,
+        reward: Object.assign({ coins: 5, food: 0, water: 0, morale: 0, module: 0 }, c.reward || {})
+      }))
+    };
+  } else g.contracts = { day: 0, list: [] };
+  g.extras = Array.isArray(d.extras) ? d.extras.filter(p => p && p.id && p.type && Number.isFinite(p.x) && Number.isFinite(p.y)).slice(-200) : [];
+  g.endless = !!d.endless;
   if (typeof g.finished !== 'string') g.finished = null;
   g.phase = ['day', 'night', 'dawn', 'end'].includes(g.phase) ? g.phase : 'day';
   g.timeLeft = clamp(Number(g.timeLeft) || DAY_LEN, 0, DAY_LEN);
@@ -790,6 +1094,7 @@ function normalizeState(d) {
   g.flags = Object.assign(base.flags, d.flags || {});
   g.logs = Array.isArray(d.logs) ? d.logs.slice(-30) : [];
   if (g.night && typeof g.night === 'object') {
+    g.night.mods = Array.isArray(g.night.mods) ? g.night.mods.filter(id => NIGHT_MODS[id]) : [];
     g.night.enemies = Array.isArray(g.night.enemies) ? g.night.enemies.filter(e => e && Number.isFinite(e.x) && Number.isFinite(e.y)).slice(0, 40) : [];
     g.night.total = Math.max(0, Math.floor(Number(g.night.total) || 0));
     g.night.remaining = clamp(Math.floor(Number(g.night.remaining) || 0), 0, g.night.total);
@@ -1007,6 +1312,33 @@ function genCity(seed) {
       });
     }
   });
+  // capsules de survivants, dans trois autres bâtiments
+  let recruitIdx = 0;
+  for (const bld of far) {
+    if (recruitIdx >= RECRUIT_DEFS.length) break;
+    if (chosen.includes(bld) || !bld.pois.length) continue;
+    let px = 0, py = 0, found = false;
+    for (let yy = bld.y + 1; yy < bld.y + bld.h - 1 && !found; yy++) {
+      for (let xx = bld.x + 1; xx < bld.x + bld.w - 1; xx++) {
+        if (mget(m, xx, yy) !== T.FLOOR) continue;
+        if (bld.pois.some(q => Math.abs(q.x / TS - (xx + .5)) < 1.6 && Math.abs(q.y / TS - (yy + .5)) < 1.6)) continue;
+        px = xx; py = yy; found = true; break;
+      }
+    }
+    if (!found) continue;
+    const def = RECRUIT_DEFS[recruitIdx];
+    pois.push({
+      id: 'v' + recruitIdx, type: 'survivor', recruitId: def.id,
+      x: (px + .5) * TS, y: (py + .5) * TS, used: false, inside: true
+    });
+    const spot = freeSpotNear(m, px + 1, py + 1);
+    guards.push({
+      id: 'g' + (guardN++), x: (spot[0] + .5) * TS, y: (spot[1] + .5) * TS,
+      hx: (spot[0] + .5) * TS, hy: (spot[1] + .5) * TS, hp: 36, maxHp: 36,
+      dead: false, hurtT: 0, atkT: 0, dir: 0, phase: rng() * TAU, speed: 27
+    });
+    recruitIdx++;
+  }
   // rôdeurs supplémentaires sur les voies et places
   for (let k = 0, tries = 0; k < 5 && tries < 150; tries++) {
     const gx = (8 + rng() * (CITY_W - 16)) | 0, gy = (8 + rng() * (CITY_H - 16)) | 0;
@@ -1142,6 +1474,10 @@ function buildWorld() {
   CITY_PROPS = c.props;
   POIS = c.pois;
   GUARDS = c.guards;
+  for (const x of (G.extras || [])) {
+    if (G.looted[x.id]) continue;
+    POIS.push({ id: x.id, type: x.type, x: x.x, y: x.y, used: false, inside: false, cache: true });
+  }
   for (const p of POIS) if (G.looted[p.id]) p.used = true;
   for (const g of GUARDS) if (G.guardsDead[g.id]) { g.dead = true; g.hp = 0; }
   initFog();
@@ -1576,6 +1912,17 @@ function drawPoi(g, p) {
     g.beginPath(); g.moveTo(x - 8, y - 8); g.lineTo(x - 8, y - 14); g.moveTo(x - 8, y - 11); g.lineTo(x - 12, y - 14); g.stroke();
     g.strokeStyle = `rgba(99,230,214,${.25 + Math.sin(t) * .15})`;
     g.beginPath(); g.arc(x, y - 2, 16 + Math.sin(t) * 2, 0, TAU); g.stroke();
+  } else if (p.type === 'survivor') {
+    const pulse = .5 + Math.sin(t) * .25;
+    glow(g, x, y - 2, 26, 'rgba(99,230,214,ALPHA)', .18 * pulse);
+    g.fillStyle = '#303b37'; rr(g, x - 7, y - 10, 14, 21, 6); g.fill();
+    g.fillStyle = 'rgba(120,220,205,.22)'; rr(g, x - 5, y - 8, 10, 14, 4); g.fill();
+    g.fillStyle = '#d8b08a'; g.beginPath(); g.arc(x, y - 4, 2.4, 0, TAU); g.fill();
+    g.fillStyle = '#7a5a42'; g.fillRect(x - 3, y, 6, 4);
+    g.fillStyle = '#63e6d6'; g.globalAlpha = .6 + Math.sin(t) * .2;
+    g.fillRect(x - 7, y + 8, 14, 1); g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(169,255,244,.55)'; g.lineWidth = 1;
+    g.beginPath(); g.arc(x, y - 1, 15 + Math.sin(t) * 2, 0, TAU); g.stroke();
   } else if (p.type === 'water') {
     g.fillStyle = '#4a5550'; rr(g, x - 7, y - 9, 14, 17, 3); g.fill();
     g.fillStyle = '#2d3633'; g.fillRect(x - 5, y - 7, 10, 3);
@@ -1883,7 +2230,8 @@ function drawLighting(g) {
   const vx = cam.x - VIEW.w / (2 * curZoom), vy = cam.y - VIEW.h / (2 * curZoom);
   const vw = VIEW.w / curZoom, vh = VIEW.h / curZoom;
   if (MODE === 'bunker') {
-    g.fillStyle = 'rgba(3,6,6,.22)';
+    const coupure = !!(G.night && (G.night.mods || []).includes('coupure'));
+    g.fillStyle = coupure ? 'rgba(3,6,6,.38)' : 'rgba(3,6,6,.22)';
     g.fillRect(vx, vy, vw, vh);
     g.save(); g.globalCompositeOperation = 'lighter';
     const lamps = [
@@ -1893,9 +2241,10 @@ function drawLighting(g) {
     for (const [lx, ly, a, r] of lamps) {
       const d = dist(lx * TS, ly * TS, player.x, player.y);
       const flick = .85 + Math.sin(gameClock * 2.1 + lx) * .1;
+      const aa = a * (coupure ? .48 : 1);
       const gr = g.createRadialGradient(lx * TS, ly * TS, 0, lx * TS, ly * TS, r);
-      gr.addColorStop(0, `rgba(255,180,90,${a * flick})`);
-      gr.addColorStop(.6, `rgba(255,150,60,${a * .35})`);
+      gr.addColorStop(0, `rgba(255,180,90,${aa * flick})`);
+      gr.addColorStop(.6, `rgba(255,150,60,${aa * .35})`);
       gr.addColorStop(1, 'rgba(255,140,50,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(lx * TS, ly * TS, r, 0, TAU); g.fill();
     }
@@ -1905,7 +2254,7 @@ function drawLighting(g) {
     g.fillStyle = pg; g.beginPath(); g.arc(player.x, player.y, 70, 0, TAU); g.fill();
     g.restore();
     if (G.night) {
-      const pulse = .055 + Math.sin(gameClock * 3.4) * .025;
+      const pulse = (coupure ? .09 : .055) + Math.sin(gameClock * 3.4) * .025;
       g.fillStyle = `rgba(210,45,30,${pulse})`;
       g.fillRect(vx, vy, vw, vh);
       g.fillStyle = `rgba(255,80,50,${pulse * .7})`;
@@ -2166,7 +2515,7 @@ let ctxCooldownAt = 0;
 let guardianDown = false;
 let radWarnAt = 0, radSndAt = 0;
 const CAP = { water: 60, food: 60, coins: 99, mods: 3 };
-const LOOT_NAMES = { water: 'Baril d\'eau', food: 'Caisse de vivres', scrap: 'Débris métalliques', med: 'Trousse médicale', module: 'Module radio' };
+const LOOT_NAMES = { water: 'Baril d\'eau', food: 'Caisse de vivres', scrap: 'Débris métalliques', med: 'Trousse médicale', module: 'Module radio', survivor: 'Capsule de survivant' };
 const input = { jx: 0, jy: 0, keys: new Set(), actionHeld: false };
 
 function cacheUI() {
@@ -2174,12 +2523,12 @@ function cacheUI() {
     hud: $('#hud'), water: $('#nWater'), food: $('#nFood'), coins: $('#nCoin'), mods: $('#nMod'),
     chipWater: $('#chipWater'), chipFood: $('#chipFood'), chipCoin: $('#chipCoin'), chipMod: $('#chipMod'),
     clock: $('#clock'), clockText: $('#clockText'), objective: $('#objective'), objText: $('#objText'),
-    miraChip: $('#miraChip'), miraSub: $('#miraSub'), miraBar: $('#miraBar'),
+    miraChip: $('#miraChip'), miraName: $('#miraName'), miraSub: $('#miraSub'), miraBar: $('#miraBar'),
     hpWrap: $('#hpWrap'), hpBar: $('#hpBar'), hpTxt: $('#hpTxt'),
     nightHud: $('#nightHud'), nightTitle: $('#nightTitle'), nightCount: $('#nightCount'), nightBar: $('#nightBar'),
     roomMinis: $('#roomMinis'),
     action: $('#btnAction'), actionLabel: $('#btnAction span'), actionIcon: $('#btnAction use'),
-    build: $('#btnBuild'), nightBtn: $('#btnNight'), prompt: $('#prompt'), toast: $('#toast'), banner: $('#banner'),
+    build: $('#btnBuild'), nightBtn: $('#btnNight'), contractsBtn: $('#btnContracts'), contractBadge: $('#contractBadge'), prompt: $('#prompt'), toast: $('#toast'), banner: $('#banner'),
     banK: $('#banK'), banT: $('#banT'), banS: $('#banS'),
     tray: $('#tray'), trayCards: $('#trayCards'), trayHint: $('#trayHint'),
     modal: $('#modal'), modalBody: $('#modalBody'), modalCard: $('#modalCard'),
@@ -2282,6 +2631,7 @@ function updateBuilds() {
   if (G.build) {
     const now = Date.now();
     if (now >= G.build.end) {
+      if (!G.today) G.today = emptyToday();
       const id = G.build.id, target = G.build.target;
       const def = ROOM_DEFS[id];
       G.rooms[id].lvl = target;
@@ -2289,6 +2639,8 @@ function updateBuilds() {
       G.rooms[id].lastProd = now;
       G.build = null;
       G.stats.built++;
+      G.today.built = (G.today.built || 0) + 1;
+      checkContracts();
       if (id === 'radio' && target === 1) showBanner('CHANTIER', 'RADIO INSTALLÉE', 'Il manque encore l\'antenne et les modules.', '');
       else showBanner('CHANTIER', def.name.toUpperCase() + ' — NIV. ' + target, 'La salle est opérationnelle.', '');
       toast(def.name + ' terminé (niv. ' + target + ').', 'good', 2800);
@@ -2323,7 +2675,9 @@ function updateProduction() {
     const def = ROOM_DEFS[id], r = G.rooms[id];
     if (!def.prod || r.lvl <= 0 || r.hp <= 0) continue;
     let interval = def.interval[r.lvl - 1] * 1000;
-    if (G.survivor.awake && G.survivor.morale >= 70 && r.hp > 0) interval *= .85;
+    const staff = roomStaffBonus(id);
+    if (staff > 0) interval /= (1 + staff);
+    if (crewAverageMorale() >= 70 && r.hp > 0) interval *= .85;
     if (!r.lastProd || r.lastProd > now) { r.lastProd = now; continue; }
     let ticks = Math.floor((now - r.lastProd) / interval);
     if (ticks <= 0) continue;
@@ -2496,9 +2850,16 @@ function updateInteraction() {
       c = { kind: 'zap', label: 'Zapper', icon: 'i-bolt', target: g };
       setPrompt('Rôdeur à portée — <b>Zapper</b>');
     } else if (poi) {
-      c = { kind: 'loot', label: 'Fouiller', icon: 'i-scan', target: poi };
       const n = LOOT_NAMES[poi.type] || 'Débris';
-      setPrompt(n + ' — <b>Fouiller</b>');
+      if (poi.type === 'survivor') {
+        c = { kind: 'loot', label: 'Ouvrir', icon: 'i-heart', target: poi };
+        if (!G.survivor.awake) setPrompt('Capsule de survivant — <b>réveille MIRA</b>');
+        else if (crewCount() >= housingCapacity()) setPrompt('Capsule de survivant — <b>dortoir plein</b>');
+        else setPrompt('Capsule de survivant — <b>ouvrir</b>');
+      } else {
+        c = { kind: 'loot', label: 'Fouiller', icon: 'i-scan', target: poi };
+        setPrompt(n + ' — <b>Fouiller</b>');
+      }
     } else if (dist(ex, ey, player.x, player.y) < 46) {
       c = { kind: 'enter', label: 'Entrer', icon: 'i-door', target: null };
       setPrompt('Sas du <b>Bunker 7</b> — <b>Entrer</b>');
@@ -2540,8 +2901,8 @@ function updateInteraction() {
         c = { kind: 'wake', label: 'Réveiller', icon: 'i-heart' };
         setPrompt('Capsule de stase — <b>réveiller MIRA</b>');
       } else {
-        c = { kind: 'mira', label: 'MIRA', icon: 'i-talk' };
-        setPrompt('MIRA est là — <b>parler / nourrir</b>');
+        c = { kind: 'mira', label: 'Équipe', icon: 'i-talk' };
+        setPrompt('MIRA et l\'équipe — <b>parler / nourrir / affecter</b>');
       }
     } else if (G.radio.ready && dist(rx, ry, player.x, player.y) < 44) {
       c = { kind: 'radioRoom', label: 'Radio', icon: 'i-radio' };
@@ -2602,10 +2963,13 @@ function performAction() {
 
 function lootPoi(p) {
   if (!p || p.used) return;
+  if (p.type === 'survivor') { tryRecruit(p); return; }
+  if (!G.today) G.today = emptyToday();
   p.used = true;
   G.looted[p.id] = 1;
   G.stats.looted++;
   const x = p.x, y = p.y;
+  const before = { water: G.res.water, food: G.res.food, coins: G.res.coins, mods: G.res.mods };
   if (p.type === 'water') addRes('water', 2 + (Math.random() * 3 | 0), true), toast('+eau · baril récupéré', 'good', 1800);
   else if (p.type === 'food') addRes('food', 2 + (Math.random() * 3 | 0), true), toast('+vivres · caisse récupérée', 'good', 1800);
   else if (p.type === 'scrap') addRes('coins', 3 + (Math.random() * 4 | 0), true), toast('+pièces · débris recyclés', 'good', 1800);
@@ -2616,6 +2980,12 @@ function lootPoi(p) {
     toast('Module radio récupéré (' + G.res.mods + '/3).', 'good', 3400);
     AFX.play('radio');
   }
+  G.today.loot++;
+  G.today.water += Math.max(0, G.res.water - before.water);
+  G.today.food += Math.max(0, G.res.food - before.food);
+  G.today.coins += Math.max(0, G.res.coins - before.coins);
+  G.today.modules += Math.max(0, G.res.mods - before.mods);
+  checkContracts();
   sparkBurst(x, y - 2, 8, '#ffd08a');
   AFX.play('loot');
   saveGame('loot');
@@ -2673,7 +3043,11 @@ function tryZap() {
       if (e.hp <= 0) {
         G.stats.killed++;
         if (G.night) G.night.kills++;
+        if (!G.today) G.today = emptyToday();
+        G.today.kills++;
+        checkContracts();
         if (Math.random() < .35) addRes('coins', 1, true);
+        if (G.night && G.night.coinPerKill) addRes('coins', G.night.coinPerKill, true);
         for (let i = 0; i < 4; i++) puff(e.x + rnd(-5, 5), e.y + rnd(-4, 4), 'rgba(80,60,50,.6)');
       }
     }
@@ -2696,6 +3070,9 @@ function tryZap() {
         target.dead = true; target.hp = 0;
         G.guardsDead[target.id] = 1;
         G.stats.killed++;
+        if (!G.today) G.today = emptyToday();
+        G.today.kills++;
+        checkContracts();
         addRes('coins', 1 + (Math.random() * 2 | 0), true);
         toast('Rôdeur neutralisé.', 'good', 1500);
         saveGame('kill');
@@ -2767,12 +3144,13 @@ function startRadioRepair() {
   if (G.res.coins < 15) { toast('Il faut 15 pièces pour la réparation.', 'bad'); return; }
   if (G.radio.ready) { toast('La radio fonctionne déjà.', ''); return; }
   if (G.radio.endAt) { toast('Réparation déjà en cours.', ''); return; }
+  const seconds = radioRepairSeconds();
   G.res.mods -= 3;
   G.res.coins -= 15;
   G.stats.spent += 15;
-  G.radio.endAt = Date.now() + 50000;
-  showBanner('RADIO', 'RÉPARATION LANCÉE', '50 secondes. Le signal doit traverser les cendres.', 'dawn', 3200);
-  toast('Réparation radio lancée (50 s). Elle continue même en pause.', 'good', 4200);
+  G.radio.endAt = Date.now() + seconds * 1000;
+  showBanner('RADIO', 'RÉPARATION LANCÉE', seconds + ' secondes. Le signal doit traverser les cendres.', 'dawn', 3200);
+  toast('Réparation radio lancée (' + seconds + ' s). Elle continue même en pause.', 'good', 4200);
   AFX.play('radio');
   saveGame('radio-start');
   syncHUD(true);
@@ -2815,9 +3193,16 @@ function beginNight(auto = false) {
   player.x = 21.5 * TS; player.y = 20 * TS;
   G.p.bunker = { x: player.x, y: player.y };
   const n = G.day;
+  const mods = rollNightMods(n, G.endless);
+  const horde = mods.includes('horde'), cendre = mods.includes('cendre'), pillage = mods.includes('pillage');
+  const total = Math.min(30, 5 + n * 2 + (horde ? 4 : 0));
   G.night = {
-    n, total: 5 + n * 2, remaining: 5 + n * 2, spawnEvery: Math.max(1.9, 4.0 - n * .35),
-    spawnT: 3.0, enemies: [], t: 0, turretT: 1.4, kills: 0, dmg: 0
+    n, total, remaining: total,
+    spawnEvery: Math.max(1.25, (4.0 - n * .35) * (cendre ? .78 : 1)),
+    spawnT: 3.0, enemies: [], t: 0, turretT: 1.4, kills: 0, dmg: 0,
+    mods, boss: mods.includes('colosse') && n >= 3, bossSpawned: false,
+    turretDown: mods.includes('coupure'), dmgMult: pillage ? 1.3 : 1,
+    coinPerKill: pillage ? 2 : 0, hpMult: cendre ? .85 : 1
   };
   G.stats.waves++;
   G.flags.warned30 = false; G.flags.warned10 = false;
@@ -2825,8 +3210,11 @@ function beginNight(auto = false) {
   snapCamera();
   AFX.play('night');
   shake = 9;
-  showBanner('ALERTE', 'NUIT ' + n, 'Le sas se verrouille. Tiens jusqu\'à l\'aube.', 'alarm', 3400);
+  const modLine = G.night.mods.length ? NIGHT_MODS[G.night.mods[0]].desc : 'Vague standard. Tiens jusqu\'à l\'aube.';
+  showBanner('ALERTE', 'NUIT ' + n + (G.night.mods.length ? ' · ' + NIGHT_MODS[G.night.mods[0]].name : ''), modLine, 'alarm', 3800);
   toast('Nuit ' + n + ' — des rôdeurs arrivent par le sas.', 'bad', 3200);
+  const firstMod = G.night.mods[0];
+  if (firstMod && firstMod !== 'calme') setTimeout(() => toast(NIGHT_MODS[firstMod].name + ' : ' + NIGHT_MODS[firstMod].desc, 'bad', 4200), 900);
   buildRoomMinis();
   saveGame('night-start');
   syncHUD(true);
@@ -2850,15 +3238,18 @@ function pickTargetRoom() {
   for (let i = 0; i < built.length; i++) { r -= weights[i]; if (r <= 0) return built[i]; }
   return built[built.length - 1];
 }
-function spawnEnemy() {
+function spawnEnemy(forceType) {
   const N = G.night; if (!N) return;
   const n = N.n;
-  let type = 'rodeur';
-  const r = Math.random();
-  if (n >= 2) { if (r < .35) type = 'pillard'; }
-  if (n >= 3) { if (r > .82) type = 'colosse'; }
+  let type = forceType || 'rodeur';
+  if (!forceType) {
+    const r = Math.random();
+    if (n >= 2) { if (r < .35) type = 'pillard'; }
+    if (n >= 3) { if (r > .82) type = 'colosse'; }
+  }
+  if (N.boss && !N.bossSpawned) { type = 'colosse'; N.bossSpawned = true; }
   const base = type === 'rodeur' ? 30 : type === 'pillard' ? 56 : 112;
-  const hp = Math.round(base * (1 + (n - 1) * .13));
+  const hp = Math.round(base * Math.min(2.6, 1 + (n - 1) * .13) * (N.hpMult || 1));
   const tgt = pickTargetRoom();
   const e = {
     type, x: (21.5 + rnd(-.5, .5)) * TS, y: 4.4 * TS, hp, maxHp: hp,
@@ -2906,7 +3297,7 @@ function updateNight(dt) {
           // arrivé : attaque la salle
           const room = G.rooms[e.tgt];
           const before = room.hp;
-          room.hp = Math.max(0, room.hp - e.dps * dt);
+          room.hp = Math.max(0, room.hp - e.dps * (N.dmgMult || 1) * dt);
           N.dmg += Math.max(0, before - room.hp);
           if (Math.random() < dt * 2.2) puff(e.x + rnd(-6, 6), e.y - 6, 'rgba(120,40,25,.5)');
           if (Math.random() < dt * 3) sparkBurst(e.x, e.y - 4, 2, '#ff8a5c');
@@ -2929,17 +3320,25 @@ function updateNight(dt) {
   }
   // tourelle du sas
   const sas = G.rooms.sas;
-  if (sas.lvl >= 2 && sas.hp > 0) {
+  if (sas.lvl >= 2 && sas.hp > 0 && !N.turretDown) {
     N.turretT -= dt;
     if (N.turretT <= 0) {
       let best = null, bd = 175;
       for (const e of N.enemies) { const d = dist(e.x, e.y, 21.5 * TS, 6.4 * TS); if (d < bd) { bd = d; best = e; } }
       if (best) {
-        const dmg = sas.lvl >= 3 ? 30 : 18;
+        const sasCrew = crewList().filter(m => m.ref.assigned === 'sas');
+        const sasBonus = sasCrew.reduce((a, m) => a + .2 + (m.role === 'guard' ? .15 : 0), 0);
+        const dmg = Math.round((sas.lvl >= 3 ? 30 : 18) * (1 + sasBonus));
         best.hp -= dmg; best.hurtT = 1;
         zapEffect(19.5 * TS, 5 * TS, best.x, best.y);
         N.turretT = sas.lvl >= 3 ? 1.0 : 1.7;
-        if (best.hp <= 0) { N.kills++; G.stats.killed++; if (Math.random() < .5) addRes('coins', 1, true); }
+        if (best.hp <= 0) {
+          N.kills++; G.stats.killed++;
+          if (!G.today) G.today = emptyToday();
+          G.today.kills++; checkContracts();
+          if (Math.random() < .5) addRes('coins', 1, true);
+          if (N.coinPerKill) addRes('coins', N.coinPerKill, true);
+        }
       } else N.turretT = .5;
     }
   }
@@ -2955,27 +3354,48 @@ function endNight(survived, reason) {
   if (G.phase !== 'night' || !G.night) return;
   const N = G.night;
   const survivedTxt = survived ? 'Vague repoussée' : (reason || 'Nuit perdue');
-  let foodUsed = 0, waterUsed = 0, moraleDelta = 0;
-  if (G.survivor.awake) {
-    if (G.res.food >= 2 && G.res.water >= 2) {
-      G.res.food -= 2; G.res.water -= 2; foodUsed = 2; waterUsed = 2;
-      moraleDelta += 2;
+  const crew = crewList();
+  let foodUsed = 0, waterUsed = 0, starved = 0, moraleDeltaSum = 0;
+  for (const m of crew) {
+    if (G.res.food >= 1 && G.res.water >= 1) {
+      G.res.food--; G.res.water--; foodUsed++; waterUsed++;
+      m.ref.morale = clamp(m.ref.morale + 2, 0, 100);
+      moraleDeltaSum += 2;
     } else {
-      moraleDelta -= 15;
+      m.ref.morale = clamp(m.ref.morale - 15, 0, 100);
+      moraleDeltaSum -= 15;
+      starved++;
     }
-    if (G.rooms.dortoir.lvl >= 3 && G.rooms.dortoir.hp > 0) moraleDelta += 2;
-    G.survivor.morale = clamp(G.survivor.morale + moraleDelta, 0, 100);
   }
+  if (G.rooms.dortoir.lvl >= 3 && G.rooms.dortoir.hp > 0) {
+    for (const m of crew) m.ref.morale = clamp(m.ref.morale + 2, 0, 100);
+    moraleDeltaSum += 2 * crew.length;
+  }
+  const dortStaff = crewList().filter(m => m.ref.assigned === 'dortoir');
+  const dortBonus = dortStaff.reduce((a, m) => a + 2 + (m.role === 'medic' ? 2 : 0), 0);
+  if (dortBonus > 0) {
+    for (const m of crew) m.ref.morale = clamp(m.ref.morale + dortBonus, 0, 100);
+    moraleDeltaSum += dortBonus * crew.length;
+  }
+  const avgMorale = crew.length ? Math.round(crew.reduce((a, m) => a + m.ref.morale, 0) / crew.length) : 0;
+  const moraleDelta = crew.length ? Math.round(moraleDeltaSum / crew.length) : 0;
   let salvage = 0;
-  if (survived) { salvage = 2 + Math.floor((N.kills || 0) / 3); addRes('coins', salvage, true); }
+  if (survived) {
+    salvage = 2 + Math.floor((N.kills || 0) / 3);
+    if ((N.mods || []).includes('calme')) salvage += 2;
+    addRes('coins', salvage, true);
+    G.stats.bestNight = Math.max(G.stats.bestNight || 0, G.day);
+  }
   if (!survived) {
     G.res.coins = Math.max(0, G.res.coins - 5);
-    if (G.survivor.awake) G.survivor.morale = clamp(G.survivor.morale - 8, 0, 100);
+    for (const m of crew) m.ref.morale = clamp(m.ref.morale - 8, 0, 100);
   }
   G.pendingDawn = {
     day: G.day, survived, reason: survivedTxt, kills: N.kills || 0,
-    dmg: Math.round(N.dmg || 0), food: foodUsed, water: waterUsed, morale: G.survivor.morale,
-    moraleDelta, salvage, radioReady: !!G.radio.ready
+    dmg: Math.round(N.dmg || 0), food: foodUsed, water: waterUsed, morale: avgMorale,
+    moraleDelta, salvage, radioReady: !!G.radio.ready,
+    mods: (N.mods || []).slice(), modNames: nightModNames(N),
+    crew: crew.length, starved
   };
   G.phase = 'dawn';
   G.night = null;
@@ -2992,44 +3412,52 @@ function endNight(survived, reason) {
 }
 
 /* --------------------------------- MIRA ---------------------------------- */
+function crewJobOptions(selected, role) {
+  const opts = [['none', 'Sans poste']];
+  for (const id of ROOM_ORDER) {
+    let label = ROOM_DEFS[id].name;
+    if (ROLE_BONUS[role] === id) label += ' ★';
+    if (G.rooms[id].lvl <= 0) label += ' (non aménagée)';
+    else if (G.rooms[id].hp <= 0) label += ' (HS)';
+    opts.push([id, label]);
+  }
+  return opts.map(([v, l]) => `<option value="${v}" ${selected === v ? 'selected' : ''}>${l}</option>`).join('');
+}
 function openMira() {
   if (!G.survivor.awake) { wakeMira(); return; }
-  const s = G.survivor;
-  const canFeed = !s.fedToday && G.res.food >= 1 && G.res.water >= 1;
-  const canTalk = !s.talkedToday;
-  openModal(`
-    <div class="kicker">Survivante · capsule 01</div>
-    <div class="miraHead">
-      <div class="miraPortrait" aria-hidden="true"></div>
-      <div class="info"><div class="name">MIRA</div><div class="role">Opératrice radio · 34 ans</div>
-        <div class="pips" aria-label="Moral"><i class="${s.morale > 15 ? 'on' : ''}"></i><i class="${s.morale > 35 ? 'on' : ''}"></i><i class="${s.morale > 55 ? 'on' : ''}"></i><i class="${s.morale > 75 ? 'on' : ''}"></i></div>
-        <div style="font-size:12px;color:var(--muted)">Moral : <b style="color:var(--amber2)">${Math.round(s.morale)}</b> / 100</div>
+  AFX.play('click');
+  const list = crewList();
+  const cap = housingCapacity();
+  const avg = Math.round(crewAverageMorale());
+  const posts = list.filter(m => m.ref.assigned !== 'none').map(m => m.name + ' → ' + ROOM_DEFS[m.ref.assigned].name).join(' · ');
+  const cards = list.map(m => {
+    const fed = m.ref.fedToday, talked = m.ref.talkedToday;
+    const fedOk = !fed && G.res.food >= 1 && G.res.water >= 1;
+    return `<div class="crewCard">
+      <div class="crewAva" style="--cc:${m.color}">${m.avatar}</div>
+      <div class="crewBody">
+        <div class="crewTop"><b>${m.name}</b><span>${m.roleName}</span><em>MORAL ${Math.round(m.ref.morale)}</em></div>
+        <div class="progress" style="height:5px;margin:2px 0 0"><i style="width:${m.ref.morale}%;background:${m.ref.morale < 30 ? 'var(--red)' : m.ref.morale < 55 ? 'var(--amber)' : 'var(--green)'}"></i></div>
+        <select class="crewSelect" data-crew="${m.key}" aria-label="Affectation de ${m.name}">${crewJobOptions(m.ref.assigned, m.role)}</select>
       </div>
-    </div>
-    <p>« Tu es resté allumé tout ce temps ? Alors la ville n'est pas tout à fait morte. »</p>
-    <div class="note"><b>Chaque aube</b>, MIRA consomme 2 eaux et 2 rations. Sans ration, son moral chute. Au-dessus de 70 de moral, la production des salles est accélérée de 15 %.</div>
-    <div class="row">
-      <button class="btn ${canFeed ? 'primary' : ''}" id="mFeed" ${canFeed ? '' : 'disabled'}><svg class="ico"><use href="#i-food"/></svg>Nourrir (1 eau + 1 vivres)</button>
-      <button class="btn ${canTalk ? 'good' : ''}" id="mTalk" ${canTalk ? '' : 'disabled'}><svg class="ico"><use href="#i-talk"/></svg>Parler (+6 moral)</button>
-    </div>
+      <div class="crewActs">
+        <button class="miniBtn" data-feed="${m.key}" ${fedOk ? '' : 'disabled'} aria-label="Donner une ration à ${m.name}">Ration</button>
+        <button class="miniBtn" data-talk="${m.key}" ${talked ? 'disabled' : ''} aria-label="Parler avec ${m.name}">Parler</button>
+      </div>
+    </div>`;
+  }).join('');
+  openModal(`
+    <div class="kicker">Équipe · bunker 7</div>
+    <h2>Survivants</h2>
+    <p class="muted">Capacité du dortoir : <b>${list.length} / ${cap}</b> · moral moyen <b>${avg}</b>. Chaque survivant consomme 1 eau et 1 ration à l'aube. Les capsules des autres survivants sont dans les bâtiments de la ville.</p>
+    ${cards}
+    <h3>Postes</h3>
+    <div class="note">${posts ? 'En poste : <b>' + posts + '</b>. ' : 'Aucun poste attribué. '}Production +20 % par personne (+35 % avec le bon rôle). Radio : −12 s pour MIRA, −6 s pour un autre. Sas : tourelle +20 % (+15 % pour un garde). Dortoir : +2 moral à l'aube. Un moral moyen ≥ 70 accélère les productions de 15 %.</div>
     <div class="row"><button class="btn ghost" data-close="1">Fermer</button></div>
-  `);
-  const feed = $('#mFeed'), talk = $('#mTalk');
-  if (feed) feed.addEventListener('click', () => {
-    if (G.res.food < 1 || G.res.water < 1) { toast('Il faut 1 eau et 1 vivres.', 'bad'); return; }
-    G.res.food--; G.res.water--; G.survivor.fedToday = true;
-    G.survivor.morale = clamp(G.survivor.morale + 12, 0, 100);
-    AFX.play('feed');
-    toast('MIRA mange. Moral +12.', 'good');
-    saveGame('feed'); syncHUD(true); refreshMiraChip(); closeModal();
-  });
-  if (talk) talk.addEventListener('click', () => {
-    G.survivor.talkedToday = true;
-    G.survivor.morale = clamp(G.survivor.morale + 6, 0, 100);
-    AFX.play('click');
-    toast('Vous parlez de la ville d\'avant. Moral +6.', 'good');
-    saveGame('talk'); syncHUD(true); refreshMiraChip(); closeModal();
-  });
+  `, { title: 'Équipe du bunker' });
+  $$('[data-crew]', UI.modalBody).forEach(sel => sel.addEventListener('change', () => setCrewAssignment(sel.dataset.crew, sel.value)));
+  $$('[data-feed]', UI.modalBody).forEach(b => b.addEventListener('click', () => feedCrew(b.dataset.feed)));
+  $$('[data-talk]', UI.modalBody).forEach(b => b.addEventListener('click', () => talkCrew(b.dataset.talk)));
 }
 
 /* =========================================================================
@@ -3054,7 +3482,7 @@ function openModal(html, opts = {}) {
   document.body.classList.remove('tray-open');
   clearInterval(trayTimer);
   setTimeout(() => {
-    const first = UI.modalBody.querySelector('button:not([disabled])') || UI.modalBody.querySelector('[tabindex="0"]');
+    const first = UI.modalBody.querySelector('button:not([disabled]), select, input, textarea, [tabindex="0"]');
     if (first) try { first.focus({ preventScroll: true }); } catch (e) {}
   }, 40);
 }
@@ -3112,11 +3540,11 @@ function openRoomModal(id, refresh = false) {
       <div>État du signal</div><div class="v" style="color:${G.radio.ready ? 'var(--cyan)' : G.radio.endAt ? 'var(--amber)' : 'var(--muted)'}">${G.radio.ready ? 'PRÊT' : G.radio.endAt ? 'RÉPARATION' : 'SILENCE'}</div></div>`;
     if (G.radio.endAt) {
       const left = Math.max(0, Math.ceil((G.radio.endAt - Date.now()) / 1000));
-      radioBlock += `<div class="note"><b>Réparation en cours</b> — ${left} s. Elle continue même si tu fermes cette fenêtre.</div>`;
+      radioBlock += `<div class="note"><b>Réparation en cours</b> — ${left} s. Elle continue même si tu fermes cette fenêtre.${staffCount('radio') ? ' Équipe radio : −' + Math.round((50 - radioRepairSeconds())) + ' s.' : ''}</div>`;
     } else if (G.radio.ready) {
       radioBlock += `<div class="note"><b>La radio fonctionne.</b> Tiens une dernière nuit, puis évacue à l'aube. Si tu choisis de rester, la garde continue.</div>`;
     } else if (lvl >= 2 && modules >= 3 && G.res.coins >= 15) {
-      radioBlock += `<button class="btn primary" id="rRadioRepair" style="margin-top:8px"><svg class="ico"><use href="#i-radio"/></svg>Réparer la radio (15 pièces · 50 s)</button>`;
+      radioBlock += `<button class="btn primary" id="rRadioRepair" style="margin-top:8px"><svg class="ico"><use href="#i-radio"/></svg>Réparer la radio (15 pièces · ${radioRepairSeconds()} s)</button>`;
     } else {
       radioBlock += `<div class="note">Il faut : <b>niveau 2</b>, <b>3 modules</b> récupérés en ville, et <b>15 pièces</b>.</div>`;
     }
@@ -3129,6 +3557,8 @@ function openRoomModal(id, refresh = false) {
     <div class="kv">
       <div>Intégrité</div><div class="v" style="color:${r.hp <= max * .35 ? 'var(--red)' : r.hp < max ? 'var(--amber)' : 'var(--green)'}">${Math.round(r.hp)} / ${max}</div>
       <div>État</div><div class="v">${lvl === 0 ? 'À aménager' : r.hp <= 0 ? 'HORS SERVICE' : dmg > 0 ? 'ENDOMMAGÉ' : 'INTACT'}</div>
+      ${id === 'dortoir' ? `<div>Capacité</div><div class="v">${crewCount()} / ${housingCapacity()}</div>` : ''}
+      ${staffCount(id) ? `<div>Équipe affectée</div><div class="v">${staffCount(id)} · +${Math.round(roomStaffBonus(id) * 100)} %</div>` : ''}
     </div>
     <div class="progress"><i style="width:${r.hp / max * 100}%;background:${r.hp <= max * .35 ? 'var(--red)' : r.hp < max ? 'var(--amber)' : 'var(--green)'}"></i></div>
     ${prod}
@@ -3265,7 +3695,7 @@ function goalText() {
   }
   if (G.rooms.radio.lvl < 2) return 'Améliore la radio au niveau 2 (20 pièces).';
   if (G.res.mods < 3) return 'Récupère les <b>3 modules radio</b> dans la ville (' + G.res.mods + '/3).';
-  if (G.radio.ready) return 'La radio est prête. Tiens une dernière nuit, puis évacue à l\'aube.';
+  if (G.radio.ready) return G.endless ? 'Garde perpétuelle : tiens une nuit de plus, ou évacue quand tu veux.' : 'La radio est prête. Tiens une dernière nuit, puis évacue à l\'aube.';
   if (G.radio.endAt) return 'Réparation radio en cours…';
   if (G.res.coins < 15) return 'Réunis 15 pièces pour réparer la radio (' + G.res.coins + '/15).';
   return 'Lance la réparation sur la console radio.';
@@ -3296,7 +3726,7 @@ function syncHUD(force = false) {
   UI.miraChip.classList.toggle('hidden', !showMira);
   if (showMira) {
     refreshMiraChip();
-    UI.miraChip.classList.toggle('low', G.survivor.morale < 30);
+    UI.miraChip.classList.toggle('low', crewAverageMorale() < 30);
   }
   // HP
   const showHp = G.phase === 'night' || MODE === 'city' || G.hp < 100;
@@ -3314,6 +3744,10 @@ function syncHUD(force = false) {
   UI.build.setAttribute('aria-disabled', String(!buildOk));
   const canNight = MODE === 'bunker' && G.phase === 'day' && !G.pendingDawn;
   UI.nightBtn.classList.toggle('hidden', !canNight);
+  const activeContracts = (G.contracts && G.contracts.list ? G.contracts.list : []).filter(c => !c.claimed).length;
+  setText(UI.contractBadge, activeContracts);
+  UI.contractBadge.classList.toggle('hidden', activeContracts === 0);
+  UI.contractsBtn.setAttribute('aria-label', activeContracts + ' contrat' + (activeContracts > 1 ? 's' : '') + ' du jour en cours');
   UI.action.classList.toggle('cool', ctxCooldownAt > 0);
   if (UI.prompt) UI.prompt.classList.toggle('on', !!promptCache && !modalOpen && running);
   // chantier hint
@@ -3324,9 +3758,13 @@ function syncHUD(force = false) {
 }
 function refreshMiraChip() {
   if (!G || !UI.miraSub) return;
-  const s = G.survivor;
-  setText(UI.miraSub, 'MORAL ' + Math.round(s.morale) + (s.fedToday ? ' · NOURRIE' : ''));
-  UI.miraBar.style.width = Math.round(s.morale) + '%';
+  const list = crewList();
+  const avg = Math.round(crewAverageMorale());
+  setText(UI.miraName, list.length > 1 ? 'ÉQUIPE' : 'MIRA');
+  setText(UI.miraSub, 'MORAL ' + avg + ' · ' + list.length + '/' + housingCapacity());
+  UI.miraBar.style.width = avg + '%';
+  UI.miraChip.classList.toggle('low', avg < 30);
+  UI.miraChip.setAttribute('aria-label', 'Équipe du bunker : ' + list.length + ' sur ' + housingCapacity() + ', moral moyen ' + avg + '. Ouvrir la fiche.');
 }
 function buildRoomMinis() {
   if (!UI.roomMinis) return;
@@ -3343,7 +3781,7 @@ function updateNightHud() {
   if (!on) return;
   const N = G.night;
   const hostiles = N.remaining + N.enemies.length;
-  setText(UI.nightTitle, 'NUIT ' + N.n + ' · VAGUE');
+  setText(UI.nightTitle, 'NUIT ' + N.n + ' · ' + nightModNames(N));
   setText(UI.nightCount, hostiles + ' / ' + N.total);
   UI.nightBar.style.width = Math.round(100 - hostiles / Math.max(1, N.total) * 100) + '%';
   for (const el of $$('.rmini', UI.roomMinis)) {
@@ -3365,15 +3803,18 @@ function openHelp() {
     <h2>Comment tenir le bunker</h2>
     <p><b>Le jour</b> (3 min 30), sors par le sas et fouille la ville. Les caisses donnent eau, vivres, pièces et parfois des médicaments. Trois <b>modules radio</b> brillent en cyan dans les bâtiments lointains. Rentre avant la nuit : le rappel du sas te ramène automatiquement, mais tu perds du temps.</p>
     <p><b>Le soir</b>, aménage les six salles avec tes pièces. Les productions d'eau, de vivres et de pièces continuent même hors ligne. Un seul chantier à la fois. Quand tu es prêt, le bouton <b>NUIT</b> verrouille le sas sans attendre le crépuscule.</p>
-    <p><b>La nuit</b>, des rôdeurs entrent par le sas. Reste dans le couloir ou une salle, zappe-les au corps à corps. Protège la radio et les salles. MIRA consomme 2 eaux et 2 rations à l'aube. Au matin, répare et repars.</p>
+    <p><b>La nuit</b>, des rôdeurs entrent par le sas. Reste dans le couloir ou une salle, zappe-les au corps à corps. Protège la radio et les salles. Chaque survivant consomme 1 eau et 1 ration à l'aube. Au matin, répare et repars.</p>
+    <p><b>L'équipe</b> : trois capsules de survivants sont cachées dans les bâtiments (carte : points cyan). Ouvre-les avec MIRA réveillée et assez de lits. Affecte ensuite chacun à un poste depuis la fiche ÉQUIPE : production, radio, tourelle ou moral. Les rôles (★) donnent un bonus supplémentaire.</p>
     <h3>Objectif</h3>
-    <p>Dortoir → MIRA → salle radio → niveau 2 → 3 modules → réparation (15 pièces, 50 s) → tiens une dernière nuit → évacue à l'aube.</p>
+    <p>Dortoir → MIRA → salle radio → niveau 2 → 3 modules → réparation (15 pièces, 50 s) → tiens une dernière nuit → évacue à l'aube. Ensuite, tu peux rester : la <b>garde perpétuelle</b> enchaîne les nuits avec des modificateurs et des vagues plus dures.</p>
+    <p>Les <b>contrats</b> (icône presse-papiers) donnent trois objectifs par jour : fouille, éliminations, ressources. Les <b>réserves de secours</b> réapparaissent chaque aube pour alimenter les longues gardes.</p>
     <h3>Commandes</h3>
     <div class="helpKeys">
       <kbd>ZQSD / WASD</kbd><span>Se déplacer (flèches aussi)</span>
       <kbd>E / Espace</kbd><span>Action contextuelle, zapper (maintenir)</span>
       <kbd>B</kbd><span>Aménagement du bunker</span>
       <kbd>M</kbd><span>Carte du secteur</span>
+      <kbd>C</kbd><span>Contrats du jour</span>
       <kbd>H</kbd><span>Aide</span>
       <kbd>Échap</kbd><span>Pause / fermer une fenêtre</span>
     </div>
@@ -3381,6 +3822,36 @@ function openHelp() {
     <div class="row"><button class="btn primary" data-close="1">Compris</button></div>
   `, { title: 'Aide et commandes' });
 }
+function openContracts() {
+  if (!G) return;
+  AFX.play('click');
+  const list = (G.contracts && G.contracts.list) || [];
+  const rows = list.map(c => {
+    const info = C_INFO[c.type] || { title: c.type, icon: 'i-clipboard', desc: '' };
+    const v = c.claimed ? c.need : Math.min(c.need, contractValue(c));
+    const pct = Math.round(v / Math.max(1, c.need) * 100);
+    return `<div class="contract ${c.claimed ? 'done' : ''}">
+      <div class="ci"><svg class="ico" aria-hidden="true"><use href="#${info.icon}"/></svg></div>
+      <div class="cb">
+        <div class="ct">${info.title}${c.rare ? '<span class="rare">RARE</span>' : ''}${c.claimed ? '<span style="color:var(--green);font-size:10px;letter-spacing:.08em">REÇU</span>' : ''}</div>
+        <div class="cd">${info.desc} — <b style="color:var(--text)">${v} / ${c.need}</b></div>
+        <div class="progress" style="margin:5px 0 0"><i style="width:${c.claimed ? 100 : pct}%;background:${c.claimed ? 'var(--green)' : 'var(--amber)'}"></i></div>
+        <div class="creward">${contractRewardText(c.reward || {})}</div>
+      </div>
+      <div class="cs">${c.claimed ? 'REMIS' : 'EN COURS'}</div>
+    </div>`;
+  }).join('');
+  openModal(`
+    <div class="kicker">Opérations · Jour ${G.day}</div>
+    <h2>Contrats du jour</h2>
+    <p>Trois objectifs choisis à l'aube, récompensés automatiquement dès qu'ils sont remplis. Ils disparaissent au prochain lever de soleil.</p>
+    ${rows || '<div class="note">Aucun contrat actif. Repose-toi ou explore.</div>'}
+    <div class="note" style="margin-top:10px">Les <b>réserves de secours</b> apparaissent chaque aube dans la ville : de nouvelles caisses, barils et débris à retrouver au scanner. La garde peut durer tant que tu tiens.</div>
+    <div class="row"><button class="btn ghost" id="conMap"><svg class="ico"><use href="#i-map"/></svg>Voir la carte</button><button class="btn primary" data-close="1">Fermer</button></div>
+  `, { title: 'Contrats du jour' });
+  const m = $('#conMap'); if (m) m.addEventListener('click', openMap);
+}
+
 function openMap() {
   if (!G) return;
   AFX.play('click');
@@ -3391,15 +3862,35 @@ function openMap() {
     <div class="legend">
       <span><i style="background:#ffb454"></i>Bunker 7</span>
       <span><i style="background:#63e6d6"></i>Module radio</span>
+      <span><i style="background:#a9fff4"></i>Capsule survivant</span>
       <span><i style="background:#d9a24b"></i>Fouille</span>
       <span><i style="background:#e65c4a"></i>Rôdeurs repérés</span>
       <span><i style="background:#3f4a45"></i>Ruines</span>
     </div>
-    <p class="muted">Seules les zones explorées apparaissent. Le bouton <b>Scanner</b> agrandit le brouillard et signale les échos proches. Les modules radio se trouvent aux trois coins de la ville.</p>
-    <div class="row"><button class="btn ghost" data-close="1">Fermer</button></div>
+    <p class="muted">Seules les zones explorées apparaissent. Le bouton <b>Scanner</b> agrandit le brouillard et signale les échos proches. Les modules radio et les capsules de survivants se trouvent dans les bâtiments lointains.</p>
+    <div class="row">
+      ${MODE === 'city' && G.phase === 'day' ? '<button class="btn" id="mapHome"><svg class="ico"><use href="#i-door"/></svg>Rentrer au sas (−10 s)</button>' : ''}
+      <button class="btn ghost" data-close="1">Fermer</button>
+    </div>
   `;
   openModal(html, { title: 'Carte du secteur' });
   drawMapCanvas($('#mapCv'));
+  const home = $('#mapHome');
+  if (home) home.addEventListener('click', returnToBunker);
+}
+function returnToBunker() {
+  if (!G || G.phase !== 'day' || MODE !== 'city') return;
+  G.timeLeft = Math.max(0, G.timeLeft - 10);
+  MODE = 'bunker'; G.mode = 'bunker';
+  player.x = 21.5 * TS; player.y = 7 * TS;
+  G.p.bunker = { x: player.x, y: player.y };
+  snapCamera();
+  closeModal(true);
+  AFX.play('build');
+  toast('Rappel au sas. −10 secondes de jour.', '', 2200);
+  saveGame('return');
+  syncHUD(true);
+  render();
 }
 function drawMapCanvas(c) {
   if (!c || !CITY) return;
@@ -3427,10 +3918,11 @@ function drawMapCanvas(c) {
     if (p.used) continue;
     const tx = p.x / TS | 0, ty = p.y / TS | 0;
     if (!isSeenTile(tx, ty)) continue;
-    g.fillStyle = p.type === 'module' ? '#63e6d6' : '#d9a24b';
-    const s = p.type === 'module' ? 5 : 3;
+    g.fillStyle = p.type === 'module' ? '#63e6d6' : p.type === 'survivor' ? '#a9fff4' : '#d9a24b';
+    const s = p.type === 'module' || p.type === 'survivor' ? 5 : 3;
     g.fillRect(tx * sx - s / 2, ty * sy - s / 2, s, s);
     if (p.type === 'module') { g.strokeStyle = 'rgba(99,230,214,.5)'; g.strokeRect(tx * sx - 6, ty * sy - 6, 12, 12); }
+    if (p.type === 'survivor') { g.strokeStyle = 'rgba(169,255,244,.55)'; g.strokeRect(tx * sx - 6, ty * sy - 6, 12, 12); }
   }
   // guetteurs repérés
   for (const gd of GUARDS) {
@@ -3460,9 +3952,10 @@ function openPause() {
   AFX.play('click');
   const info = G.phase === 'night' ? 'Nuit ' + G.night.n : 'Jour ' + G.day;
   openModal(`
-    <div class="kicker">Garde suspendue</div>
+    <div class="kicker">Garde suspendue${G.endless ? ' · perpétuelle' : ''}</div>
     <h2>Pause</h2>
     <p class="muted">${info} · ${G.finished ? 'partie terminée' : 'sauvegarde automatique active'} · Dernière sauvegarde ${G.savedAt ? 'il y a ' + Math.max(0, Math.round((Date.now() - G.savedAt) / 1000)) + ' s' : '—'}.</p>
+    <div class="kv"><div>Nuit record</div><div class="v">${G.stats.bestNight || 0}</div><div>Rôdeurs neutralisés</div><div class="v">${G.stats.killed}</div><div>Fouilles</div><div class="v">${G.stats.looted}</div><div>Équipe</div><div class="v">${crewCount()} / ${housingCapacity()}</div><div>Contrats remplis</div><div class="v">${G.stats.contracts || 0}</div></div>
     <div class="row">
       <button class="btn primary" data-close="1"><svg class="ico"><use href="#i-play"/></svg>Reprendre</button>
       <button class="btn" id="pSave"><svg class="ico"><use href="#i-download"/></svg>Sauvegarder</button>
@@ -3479,6 +3972,7 @@ function openPause() {
     </div>
     <h3>Partie</h3>
     <div class="row">
+      ${G.endless ? `<button class="btn" id="pEndGuard"><svg class="ico"><use href="#i-moon"/></svg>Terminer la garde</button>` : ''}
       <button class="btn danger" id="pNew"><svg class="ico"><use href="#i-plus"/></svg>Nouvelle partie</button>
       <button class="btn" id="pQuit"><svg class="ico"><use href="#i-door"/></svg>Sauver et quitter</button>
     </div>
@@ -3491,6 +3985,16 @@ function openPause() {
   const ex = $('#pExport'); if (ex) ex.addEventListener('click', openExport);
   const im = $('#pImport'); if (im) im.addEventListener('click', openImport);
   const nw = $('#pNew'); if (nw) nw.addEventListener('click', () => { closeModal(true); newGameFlow(); });
+  const eg = $('#pEndGuard'); if (eg) eg.addEventListener('click', () => {
+    closeModal(true);
+    openModal(`
+      <div class="kicker" style="color:var(--amber)">Bilan de garde</div>
+      <h2>Terminer la garde ?</h2>
+      <p>Cela clôt la partie en cours et affiche ton bilan de <b>garde perpétuelle</b> : jour ${G.day}, ${G.stats.nights} nuits, ${G.stats.killed} rôdeurs, record nuit ${G.stats.bestNight || 0}.</p>
+      <div class="row"><button class="btn primary" id="egGo">Voir le bilan</button><button class="btn ghost" data-close="1">Continuer</button></div>
+    `, { title: 'Terminer la garde' });
+    $('#egGo').addEventListener('click', () => finishGame('stay'));
+  });
   const qt = $('#pQuit'); if (qt) qt.addEventListener('click', () => {
     saveGame('quit');
     closeModal(true);
@@ -3611,25 +4115,34 @@ function openDawnModal() {
       <div class="statBox"><div class="n">${p.kills}</div><div class="l">Rôdeurs neutralisés</div></div>
       <div class="statBox"><div class="n">${p.dmg}</div><div class="l">Dégâts subis</div></div>
       <div class="statBox"><div class="n">${p.salvage}</div><div class="l">Pièces récupérées</div></div>
-      <div class="statBox"><div class="n">${Math.round(p.morale)}</div><div class="l">Moral de MIRA</div></div>
+      <div class="statBox"><div class="n">${Math.round(p.morale)}</div><div class="l">Moral moyen</div></div>
     </div>
+    ${p.mods && p.mods.length ? `<h3>Menace de la nuit</h3><p class="muted">${p.mods.map(id => (NIGHT_MODS[id] ? NIGHT_MODS[id].name + ' — ' + NIGHT_MODS[id].desc : id)).join(' · ')}</p>` : ''}
     <h3>Rations</h3>
-    <p class="muted">${G.survivor.awake ? (p.food ? 'MIRA a consommé 2 eaux et 2 rations. Moral ' + (p.moraleDelta >= 0 ? '+' : '') + p.moraleDelta + '.' : 'MIRA n\'a pas eu de ration : moral −15. Pense à la nourrir.') : 'MIRA est encore en stase. Aucune ration consommée.'}</p>
+    <p class="muted">${p.crew ? `${p.crew} survivant${p.crew > 1 ? 's' : ''} ont consommé ${p.food} eau${p.food > 1 ? 'x' : ''} et ${p.food} ration${p.food > 1 ? 's' : ''}. Moral moyen ${p.moraleDelta >= 0 ? '+' : ''}${p.moraleDelta}.${p.starved ? ' <b style="color:var(--red)">' + p.starved + ' sans ration : moral −15.</b>' : ''}` : 'Aucun survivant réveillé. Aucune ration consommée.'}</p>
     ${roomsDamaged.length ? `<h3>Salles endommagées</h3><p class="muted">${roomsDamaged.map(id => ROOM_DEFS[id].name + ' (' + Math.round(G.rooms[id].hp / maxHpOf(id) * 100) + '%)').join(' · ')}. Répare avant la prochaine nuit.</p>` : `<h3>Salles</h3><p class="muted">Toutes les salles actives sont intactes. Profite-en pour explorer.</p>`}
-    ${G.radio.ready ? `<div class="note" style="margin-top:10px"><b>La radio d'évacuation émet.</b> Tu peux partir maintenant, rester et reconstruire, ou consolider le bunker une nuit de plus.</div>` : `<div class="note" style="margin-top:10px">Prochain objectif : ${goalText()}</div>`}
+    ${G.radio.ready ? `<div class="note" style="margin-top:10px"><b>La radio d'évacuation émet.</b> Tu peux partir maintenant, ou rester et continuer la garde. Chaque aube te redonnera ce choix.</div>` : `<div class="note" style="margin-top:10px">Prochain objectif : ${goalText()}</div>`}
     <div class="row">
       ${canEvac ? `<button class="btn good" id="dEvac"><svg class="ico"><use href="#i-radio"/></svg>Évacuer maintenant</button>
-      <button class="btn" id="dStay"><svg class="ico"><use href="#i-hammer"/></svg>Rester et reconstruire</button>` :
+      <button class="btn primary" id="dStay"><svg class="ico"><use href="#i-hammer"/></svg>Rester et continuer</button>` :
         `<button class="btn primary" id="dNext"><svg class="ico"><use href="#i-play"/></svg>Nouveau jour</button>`}
     </div>
-    ${canEvac ? `<div class="row"><button class="btn ghost" id="dNext2">Faire une nuit de plus</button></div>` : ''}
+    ${canEvac ? `<div class="row"><button class="btn ghost" id="dEndGuard">Mettre fin à la garde (bilan)</button></div>` : ''}
   `;
   openModal(html, { locked: true, title: 'Bilan de la nuit' });
-  const next = $('#dNext'), next2 = $('#dNext2');
+  const next = $('#dNext');
   if (next) next.addEventListener('click', startNextDay);
-  if (next2) next2.addEventListener('click', startNextDay);
   const ev = $('#dEvac'); if (ev) ev.addEventListener('click', () => finishGame('evac'));
-  const st = $('#dStay'); if (st) st.addEventListener('click', () => finishGame('stay'));
+  const st = $('#dStay'); if (st) st.addEventListener('click', continueEndless);
+  const endG = $('#dEndGuard'); if (endG) endG.addEventListener('click', () => finishGame('stay'));
+}
+function continueEndless() {
+  if (!G) return;
+  G.endless = true;
+  G.stats.bestNight = Math.max(G.stats.bestNight || 0, G.day);
+  saveGame('endless');
+  closeModal(true);
+  startNextDay();
 }
 function startNextDay() {
   if (!G) return;
@@ -3640,16 +4153,21 @@ function startNextDay() {
   G.timeLeft = DAY_LEN;
   G.flags.warned30 = false;
   G.flags.warned10 = false;
+  ensureDayContent();
+  spawnDailyCaches();
   G.hp = 100;
   G.survivor.fedToday = false;
   G.survivor.talkedToday = false;
+  for (const r of G.recruits) { r.fedToday = false; r.talkedToday = false; }
   MODE = 'bunker'; G.mode = 'bunker';
   player.x = 21.5 * TS; player.y = 7 * TS;
   G.p.bunker = { x: player.x, y: player.y };
   guardianDown = false;
+  G.stats.bestNight = Math.max(G.stats.bestNight || 0, G.day - 1);
   snapCamera();
   AFX.play('dawn');
-  showBanner('JOUR ' + G.day, 'LE SAS SE ROUVRE', 'Dehors, la ville attend. Les modules radio aussi.', 'dawn', 3200);
+  showBanner('JOUR ' + G.day + (G.endless ? ' · GARDE' : ''), 'LE SAS SE ROUVRE',
+    G.endless ? 'La radio reste allumée. Chaque aube peut être un départ.' : 'Dehors, la ville attend. Les modules radio aussi.', 'dawn', 3400);
   toast('Jour ' + G.day + ' — sors fouiller, reviens aménager.', '', 3200);
   saveGame('new-day');
   syncHUD(true);
@@ -3678,6 +4196,8 @@ function openEnding(kind) {
       <div class="statBox"><div class="n">${stats.nights}</div><div class="l">Nuits survécues</div></div>
       <div class="statBox"><div class="n">${stats.killed}</div><div class="l">Rôdeurs neutralisés</div></div>
       <div class="statBox"><div class="n">${ROOM_ORDER.filter(id => G.rooms[id].lvl > 0).length}/6</div><div class="l">Salles actives</div></div>
+      <div class="statBox"><div class="n">${G.stats.recruited || 0}</div><div class="l">Survivants recrutés</div></div>
+      ${G.endless ? `<div class="statBox"><div class="n">${G.stats.bestNight || 0}</div><div class="l">Nuit record</div></div><div class="statBox"><div class="n">${G.stats.contracts || 0}</div><div class="l">Contrats remplis</div></div>` : ''}
     </div>
     <p class="muted">Merci d'avoir gardé le bunker. Le vertical slice s'arrête ici ; la suite s'écrira dans ce fichier.</p>
     <div class="row">
@@ -3699,7 +4219,7 @@ function setupInput() {
     if (modalOpen) {
       if (e.code === 'Escape' && !modalLocked) { e.preventDefault(); closeModal(); return; }
       if (e.code === 'Tab') {
-        const list = $$('button:not([disabled]), [tabindex="0"]', UI.modalBody).filter(el => el.offsetParent !== null);
+        const list = $$('button:not([disabled]), select, input, textarea, [tabindex="0"]', UI.modalBody).filter(el => el.offsetParent !== null);
         if (!list.length) return;
         const i = list.indexOf(document.activeElement);
         if (e.shiftKey) { e.preventDefault(); list[(i <= 0 ? list.length : i) - 1].focus(); }
@@ -3712,6 +4232,7 @@ function setupInput() {
     if (e.code === 'Escape') { e.preventDefault(); openPause(); return; }
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if (e.code === 'KeyM') { openMap(); return; }
+    if (e.code === 'KeyC') { openContracts(); return; }
     if (e.code === 'KeyH') { openHelp(); return; }
     if (e.code === 'KeyB') { if (G.phase === 'day' && MODE === 'bunker') UI.tray.classList.contains('open') ? closeTray() : openTray(); else toast(G.phase === 'night' ? 'Le sas est verrouillé.' : 'Aménage seulement au bunker.', '', 1800); return; }
     if (e.code === 'KeyW' || e.code === 'KeyA' || e.code === 'KeyS' || e.code === 'KeyD' ||
@@ -3761,6 +4282,7 @@ function setupInput() {
   UI.action.addEventListener('pointerleave', releaseAction);
   UI.build.addEventListener('click', e => { e.preventDefault(); openTray(); });
   UI.nightBtn.addEventListener('click', confirmNight);
+  UI.contractsBtn.addEventListener('click', openContracts);
   $('#btnTrayClose').addEventListener('click', closeTray);
   $('#btnMap').addEventListener('click', openMap);
   $('#btnHelp').addEventListener('click', openHelp);
@@ -3863,8 +4385,9 @@ function refreshContinue() {
     const d = main.ok ? main.data : bak.data;
     UI.btnContinue.disabled = false;
     const label = d.finished ? 'Partie terminée' :
-      d.phase === 'night' ? 'Nuit ' + d.day :
-        d.phase === 'dawn' ? 'Aube · Jour ' + d.day : 'Jour ' + d.day;
+      d.endless ? 'Garde · Jour ' + d.day :
+        d.phase === 'night' ? 'Nuit ' + d.day :
+          d.phase === 'dawn' ? 'Aube · Jour ' + d.day : 'Jour ' + d.day;
     setText(UI.continueInfo, label + ' · ' + ROOM_ORDER.filter(id => d.rooms[id].lvl > 0).length + '/6 salles' + (main.ok ? '' : ' · backup'));
   } else if (anyRaw) {
     UI.btnContinue.disabled = false;
@@ -3936,6 +4459,7 @@ function startGameFromState(opts = {}) {
   player.x = G.p[MODE].x; player.y = G.p[MODE].y;
   if (MODE === 'city') { stampFog(player.x, player.y); lastReveal = { x: player.x, y: player.y }; }
   snapCamera();
+  ensureDayContent();
   updateBuilds();
   updateProduction();
   updateRadio();
@@ -3966,14 +4490,14 @@ function openIntroModal() {
     <div class="kicker">Réveil · jour ${G.day}</div>
     <h2>GARDIEN-7, tu es resté allumé.</h2>
     <p>Quarante et un ans après la chute, ton optique se rallume dans le bunker 7. Sous le béton, une capsule de stase clignote encore : <b>MIRA</b>, opératrice radio, attend son réveil.</p>
-    <p>Dehors, la ville irradiée est pleine de caisses, de barils et de rôdeurs. Trois <b>modules radio</b> traînent dans les ruines. Ramène-les, répare l'émetteur, et tiens assez longtemps pour évacuer — ou pour rester.</p>
+    <p>Dehors, la ville irradiée est pleine de caisses, de barils et de rôdeurs. Trois <b>modules radio</b> traînent dans les ruines, et trois <b>capsules de survivants</b> clignotent dans les bâtiments. Ramène-les, répare l'émetteur, et tiens assez longtemps pour évacuer — ou pour rester.</p>
     <div class="grid2" style="margin-top:10px">
       <div class="statBox"><div class="n">1</div><div class="l">Fouille le quartier</div></div>
       <div class="statBox"><div class="n">2</div><div class="l">Aménage 6 salles</div></div>
       <div class="statBox"><div class="n">3</div><div class="l">Tiens la nuit</div></div>
       <div class="statBox"><div class="n">4</div><div class="l">Répare la radio</div></div>
     </div>
-    <div class="note" style="margin-top:10px"><b>Tactile :</b> joystick à gauche, bouton orange à droite, AMÉNAGER au bunker. <b>Clavier :</b> ZQSD/flèches, E ou Espace pour agir, B aménager, M carte, H aide, Échap pause. La partie se sauvegarde automatiquement.</div>
+    <div class="note" style="margin-top:10px"><b>Tactile :</b> joystick à gauche, bouton orange à droite, AMÉNAGER au bunker. <b>Clavier :</b> ZQSD/flèches, E ou Espace pour agir, B aménager, M carte, C contrats, H aide, Échap pause. La partie se sauvegarde automatiquement. Le <b>presse-papiers</b> ouvre trois contrats du jour, et le bouton <b>NUIT</b> verrouille le sas quand tu es prêt.</div>
     <div class="row"><button class="btn primary" data-close="1"><svg class="ico"><use href="#i-play"/></svg>Prendre la garde</button><button class="btn ghost" id="introHelp"><svg class="ico"><use href="#i-help"/></svg>Aide</button></div>
   `, {
     title: 'Réveil de GARDIEN-7',
@@ -4118,6 +4642,96 @@ function runSelfTests() {
     const imp = importSaveText(txt);
     return !!(imp.ok && imp.data.phase === G.phase && imp.data.rooms.radio.lvl === 2 && imp.data.radio.ready === true);
   });
+  test('Survivants : capsules, capacité et dortoir', () => {
+    G = defaultState(111); buildWorld();
+    G.rooms.dortoir.lvl = 1; G.rooms.dortoir.hp = 100;
+    G.survivor.awake = true; G.recruits = [];
+    const caps = POIS.filter(p => p.type === 'survivor');
+    if (caps.length < 3) throw new Error('capsules ' + caps.length);
+    lootPoi(caps[0]);
+    if (G.recruits.length !== 1) throw new Error('premier recrutement');
+    lootPoi(caps[1]);
+    const refused = !caps[1].used && G.recruits.length === 1;
+    G.rooms.dortoir.lvl = 2; G.rooms.dortoir.hp = 130;
+    lootPoi(caps[1]);
+    if (!refused || G.recruits.length !== 2) throw new Error('capacité du dortoir');
+    return '2 recrues · 3e capsule en attente';
+  });
+  test('Équipe : affectation et bonus de rôle', () => {
+    G = defaultState(112); buildWorld();
+    G.rooms.dortoir.lvl = 2; G.rooms.hydro.lvl = 1; G.rooms.hydro.hp = 90;
+    G.rooms.pompe.lvl = 1; G.rooms.pompe.hp = 90;
+    G.survivor.awake = true;
+    G.recruits = [{ id: 'silex', morale: 70, assigned: 'hydro', fedToday: false, talkedToday: false }];
+    if (roomStaffBonus('hydro') < .3) throw new Error('bonus hydro ' + roomStaffBonus('hydro'));
+    setCrewAssignment('silex', 'pompe');
+    if (G.recruits[0].assigned !== 'pompe') throw new Error('affectation');
+    if (roomStaffBonus('pompe') < .3) throw new Error('bonus pompe');
+    return 'ingénieur : +35 % de production';
+  });
+  test('Aube : rations pour toute l\'équipe', () => {
+    G = defaultState(113); buildWorld();
+    G.rooms.dortoir.lvl = 2; G.rooms.dortoir.hp = 130;
+    G.survivor.awake = true;
+    G.recruits = [
+      { id: 'noa', morale: 70, assigned: 'dortoir', fedToday: false, talkedToday: false },
+      { id: 'bruno', morale: 70, assigned: 'sas', fedToday: false, talkedToday: false }
+    ];
+    G.res.food = 10; G.res.water = 10; G.day = 1; G.phase = 'day';
+    beginNight();
+    G.night.remaining = 0; G.night.enemies = [];
+    updateNight(1 / 60);
+    const ok = G.pendingDawn && G.pendingDawn.crew === 3 && G.pendingDawn.food === 3 && G.res.food === 7;
+    closeModal(true);
+    if (!ok) throw new Error('rations ' + JSON.stringify(G.pendingDawn));
+    return '3 survivants · 3 rations';
+  });
+  test('Sauvegarde : équipe, contrats et réserves', () => {
+    G = defaultState(120); buildWorld(); ensureDayContent();
+    G.rooms.dortoir.lvl = 2; G.rooms.dortoir.hp = 130;
+    G.survivor.awake = true;
+    G.recruits = [{ id: 'silex', morale: 66, assigned: 'hydro', fedToday: false, talkedToday: false }];
+    G.today.loot = 2;
+    if (G.contracts.list[0]) G.contracts.list[0].claimed = true;
+    G.extras = [{ id: 'x-save', type: 'water', x: 100, y: 100 }];
+    const p = parseEnvelope(saveEnvelope(G));
+    if (!p.ok) throw new Error('enveloppe invalide');
+    const n = p.data;
+    return !!(n.recruits.length === 1 && n.recruits[0].assigned === 'hydro' &&
+      n.contracts.list.length === 3 && n.contracts.list[0].claimed &&
+      n.extras.length === 1 && n.today.loot === 2);
+  });
+  test('Contrats : progression, récompenses automatiques', () => {
+    G = defaultState(101); buildWorld(); ensureDayContent();
+    if (!G.contracts.list.length) throw new Error('aucun contrat');
+    G.today = { loot: 99, kills: 99, water: 99, food: 99, coins: 999, built: 99, modules: 99 };
+    checkContracts();
+    if (!G.contracts.list.every(c => c.claimed)) throw new Error('contrats non remis');
+    return '3 contrats remis · pièces ' + G.res.coins;
+  });
+  test('Réserves : caches quotidiens persistants', () => {
+    G = defaultState(102); buildWorld(); ensureDayContent();
+    G.day = 2;
+    spawnDailyCaches(2);
+    if (G.extras.length < 2) throw new Error('aucun cache');
+    const id = G.extras[0].id;
+    G.looted[id] = 1;
+    buildWorld();
+    if (POIS.some(p => p.id === id)) throw new Error('cache déjà fouillé réapparu');
+    return G.extras.length + ' caches en réserve';
+  });
+  test('Garde perpétuelle : modificateurs et jour suivant', () => {
+    G = defaultState(89); buildWorld();
+    G.day = 4; G.phase = 'day'; G.endless = true;
+    beginNight();
+    if (!G.night.mods || G.night.mods.length < 1) throw new Error('aucun modificateur');
+    if (G.night.total < 9) throw new Error('vague trop petite');
+    G.night.remaining = 0; G.night.enemies = [];
+    updateNight(1 / 60);
+    if (G.phase !== 'dawn') throw new Error('aube absente');
+    continueEndless();
+    return G.endless && G.day === 5 && G.phase === 'day';
+  });
   test('Boucle complète : fouille, chantiers, radio, deux nuits', () => {
     G = defaultState(2024); buildWorld();
     MODE = 'bunker'; G.mode = 'bunker';
@@ -4187,6 +4801,10 @@ function startDevScene(kind, advance = 0) {
     }
     G.survivor.awake = true;
     G.survivor.morale = 68;
+    G.recruits = [
+      { id: 'noa', morale: 64, assigned: 'dortoir', fedToday: false, talkedToday: false },
+      { id: 'silex', morale: 72, assigned: 'hydro', fedToday: false, talkedToday: false }
+    ];
   }
   if (kind === 'city' || kind === 'cityfar') {
     G.mode = 'city';
@@ -4263,7 +4881,7 @@ function boot() {
     endNight,
     newGame: () => startNewGame(true),
     maps: () => ({ CITY, BUNKER, POIS, GUARDS }),
-    version: '0.9.0'
+    version: '1.0.0'
   };
 }
 boot();
